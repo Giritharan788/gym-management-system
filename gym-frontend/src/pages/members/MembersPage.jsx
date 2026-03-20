@@ -1,68 +1,90 @@
-import { useState, useEffect } from 'react'
-import api from '../../api/axios'
-import MemberForm from './MemberForm'
-import { Button, Badge, Table, PageHeader, EmptyState, ConfirmModal, LoadingState } from '../../components/ui'
-import { Search, Plus } from 'lucide-react'
+import { useState, useEffect } from "react";
+import api from "../../api/axios";
+import MemberForm from "./MemberForm";
+import {
+  Button,
+  Badge,
+  Table,
+  PageHeader,
+  EmptyState,
+  ConfirmModal,
+  LoadingState,
+} from "../../components/ui";
+import { Search, Plus } from "lucide-react";
 
 function MembersPage() {
-  const [members, setMembers] = useState([])
-  const [trainers, setTrainers] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
-  const [showForm, setShowForm] = useState(false)
-  const [editMember, setEditMember] = useState(null)
-  const [confirmDelete, setConfirmDelete] = useState(null)
+  const [members, setMembers] = useState([]);
+  const [trainers, setTrainers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [editMember, setEditMember] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null);
 
   useEffect(() => {
-    fetchMembers()
-    fetchTrainers()
-  }, [])
+    fetchMembers();
+    fetchTrainers();
+  }, []);
 
-  const fetchMembers = async () => {
+  const fetchMembers = async (showLoader = true) => {
     try {
-      setLoading(true)
-      const res = await api.get('/members')
-      setMembers(res.data.data.members)
-    } catch { setError('Failed to load members') }
-    finally { setLoading(false) }
-  }
+      if (showLoader) setLoading(true);
+      const res = await api.get("/members");
+      setMembers(res.data.data.members);
+    } catch {
+      setError("Failed to load members");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchTrainers = async () => {
     try {
-      const res = await api.get('/trainers')
-      setTrainers(res.data.data.trainers)
-    } catch { console.error('Failed to load trainers') }
-  }
+      const res = await api.get("/trainers");
+      setTrainers(res.data.data.trainers);
+    } catch {
+      console.error("Failed to load trainers");
+    }
+  };
 
   const handleAssign = async (memberId, trainerUserId) => {
     try {
       await api.patch(`/members/${memberId}`, {
-        assignedTrainerId: trainerUserId || null
-      })
-      fetchMembers()
+        assignedTrainerId: trainerUserId || null,
+      });
+      fetchMembers();
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to assign trainer')
+      alert(err.response?.data?.message || "Failed to assign trainer");
     }
-  }
+  };
 
   const handleDelete = async () => {
     try {
-      await api.delete(`/members/${confirmDelete}`)
-      setConfirmDelete(null)
-      fetchMembers()
-    } catch { setConfirmDelete(null) }
-  }
+      await api.delete(`/members/${confirmDelete}`);
+      setConfirmDelete(null);
+      fetchMembers();
+    } catch {
+      setConfirmDelete(null);
+    }
+  };
 
-  const filtered = members.filter(m =>
-    m.userId?.name?.toLowerCase().includes(search.toLowerCase()) ||
-    m.userId?.email?.toLowerCase().includes(search.toLowerCase())
-  )
+  const filtered = members.filter(
+    (m) =>
+      m.userId?.name?.toLowerCase().includes(search.toLowerCase()) ||
+      m.userId?.email?.toLowerCase().includes(search.toLowerCase()),
+  );
 
-  const statusVariant = (s) => s === 'active' ? 'success' : s === 'expired' ? 'danger' : 'warning'
+  const statusVariant = (s) =>
+    s === "active" ? "success" : s === "expired" ? "danger" : "warning";
 
-  if (loading) return <LoadingState message="Loading members..." />
-  if (error) return <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl border border-red-200 font-medium">{error}</div>
+  if (loading) return <LoadingState message="Loading members..." />;
+  if (error)
+    return (
+      <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl border border-red-200 font-medium">
+        {error}
+      </div>
+    );
 
   return (
     <div>
@@ -75,8 +97,11 @@ function MembersPage() {
       )}
       {showForm && (
         <MemberForm
-          onClose={() => { setShowForm(false); setEditMember(null) }}
-          onSuccess={fetchMembers}
+          onClose={() => {
+            setShowForm(false);
+            setEditMember(null);
+          }}
+          onSuccess={() => fetchMembers(false)}
           editData={editMember}
         />
       )}
@@ -92,59 +117,107 @@ function MembersPage() {
       />
 
       <div className="relative mb-5 max-w-sm">
-        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+        <Search
+          size={14}
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
+        />
         <input
           type="text"
           placeholder="Search by name or email..."
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
           className="w-full bg-white border border-zinc-300 rounded-xl pl-9 pr-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
         />
       </div>
 
-      <Table headers={['Name', 'Email', 'Code', 'Membership', 'Status', 'Expires', 'Trainer', 'Actions']}>
-        {filtered.length === 0 ? <EmptyState message="No members found" /> : filtered.map(member => (
-          <tr key={member._id} className="hover:bg-zinc-50 transition-colors">
-            <td className="px-6 py-4 font-semibold text-zinc-900 text-sm">{member.userId?.name}</td>
-            <td className="px-6 py-4 text-zinc-600 text-sm">{member.userId?.email}</td>
-            <td className="px-6 py-4">
-              {member.memberCode
-                ? <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-black tracking-widest border border-indigo-100">{member.memberCode}</span>
-                : <span className="text-zinc-400 text-xs font-medium">—</span>
-              }
-            </td>
-            <td className="px-6 py-4 text-zinc-700 text-sm capitalize font-medium">{member.membershipType}</td>
-            <td className="px-6 py-4">
-              <Badge variant={statusVariant(member.membershipStatus)}>{member.membershipStatus}</Badge>
-            </td>
-            <td className="px-6 py-4 text-zinc-600 text-sm font-medium">
-              {new Date(member.subscriptionEnd).toLocaleDateString('en-GB')}
-            </td>
-            <td className="px-6 py-4">
-              <select
-                value={member.assignedTrainerId?._id || member.assignedTrainerId || ''}
-                onChange={e => handleAssign(member._id, e.target.value)}
-                className="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
-              >
-                <option value="">Unassigned</option>
-                {trainers.map(t => (
-                  <option key={t._id} value={t.userId?._id}>
-                    {t.userId?.name}
-                  </option>
-                ))}
-              </select>
-            </td>
-            <td className="px-6 py-4">
-              <div className="flex items-center gap-1">
-                <Button variant="ghost" size="sm" onClick={() => { setEditMember(member); setShowForm(true) }}>Edit</Button>
-                <Button variant="danger" size="sm" onClick={() => setConfirmDelete(member._id)}>Delete</Button>
-              </div>
-            </td>
-          </tr>
-        ))}
+      <Table
+        headers={[
+          "Name",
+          "Email",
+          "Code",
+          "Membership",
+          "Status",
+          "Expires",
+          "Trainer",
+          "Actions",
+        ]}
+      >
+        {filtered.length === 0 ? (
+          <EmptyState message="No members found" />
+        ) : (
+          filtered.map((member) => (
+            <tr key={member._id} className="hover:bg-zinc-50 transition-colors">
+              <td className="px-6 py-4 font-semibold text-zinc-900 text-sm">
+                {member.userId?.name}
+              </td>
+              <td className="px-6 py-4 text-zinc-600 text-sm">
+                {member.userId?.email}
+              </td>
+              <td className="px-6 py-4">
+                {member.memberCode ? (
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-black tracking-widest border border-indigo-100">
+                    {member.memberCode}
+                  </span>
+                ) : (
+                  <span className="text-zinc-400 text-xs font-medium">—</span>
+                )}
+              </td>
+              <td className="px-6 py-4 text-zinc-700 text-sm capitalize font-medium">
+                {member.membershipType}
+              </td>
+              <td className="px-6 py-4">
+                <Badge variant={statusVariant(member.membershipStatus)}>
+                  {member.membershipStatus}
+                </Badge>
+              </td>
+              <td className="px-6 py-4 text-zinc-600 text-sm font-medium">
+                {new Date(member.subscriptionEnd).toLocaleDateString("en-GB")}
+              </td>
+              <td className="px-6 py-4">
+                <select
+                  value={
+                    member.assignedTrainerId?._id ||
+                    member.assignedTrainerId ||
+                    ""
+                  }
+                  onChange={(e) => handleAssign(member._id, e.target.value)}
+                  className="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+                >
+                  <option value="">Unassigned</option>
+                  {trainers.map((t) => (
+                    <option key={t._id} value={t.userId?._id}>
+                      {t.userId?.name}
+                    </option>
+                  ))}
+                </select>
+              </td>
+              <td className="px-6 py-4">
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditMember(member);
+                      setShowForm(true);
+                    }}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => setConfirmDelete(member._id)}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          ))
+        )}
       </Table>
     </div>
-  )
+  );
 }
 
-export default MembersPage
+export default MembersPage;

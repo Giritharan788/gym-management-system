@@ -191,6 +191,18 @@
       // Calculate pagination
       const skip = (parseInt(page) - 1) * parseInt(limit);
 
+      // Auto-expire members whose subscription has ended
+// This runs silently before returning results
+await Member.updateMany(
+  {
+    orgId,
+    isActive: true,
+    membershipStatus: 'active',
+    subscriptionEnd: { $lt: new Date() }
+  },
+  { membershipStatus: 'expired' }
+)
+
       // Execute query with pagination
       const members = await Member.find(query)
         .populate('userId', 'name email')

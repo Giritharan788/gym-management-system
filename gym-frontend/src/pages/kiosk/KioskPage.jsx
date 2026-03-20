@@ -157,7 +157,7 @@ function KioskPage() {
                   {result.data?.action === "check-in"
                     ? `at ${result.data?.checkInTime}`
                     : `Session: ${
-                        result.data?.sessionDuration
+                        result.data?.sessionDuration != null
                           ? result.data.sessionDuration >= 60
                             ? `${Math.floor(
                                 result.data.sessionDuration / 60,

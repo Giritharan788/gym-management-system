@@ -2,6 +2,7 @@ import { useState } from 'react'
 import api from '../../api/axios'
 import { FormModal, Input, Select, Button, ErrorBanner } from '../../components/ui'
 
+// Calculates subscription end date based on membership type, starting from today
 function calculateEndDate(type) {
   const date = new Date()
   if (type === 'monthly')   date.setMonth(date.getMonth() + 1)
@@ -16,6 +17,8 @@ function MemberForm({ onClose, onSuccess, editData }) {
     email: editData?.userId?.email || '',
     password: '',
     membershipType: editData?.membershipType || 'monthly',
+    // New — track membership status in edit mode
+    membershipStatus: editData?.membershipStatus || 'active',
     subscriptionEnd: editData?.subscriptionEnd
       ? new Date(editData.subscriptionEnd).toISOString().split('T')[0]
       : calculateEndDate('monthly'),
@@ -25,10 +28,11 @@ function MemberForm({ onClose, onSuccess, editData }) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [createdMember, setCreatedMember] = useState(null) // stores response after creation
+  const [createdMember, setCreatedMember] = useState(null)
 
   const set = (e) => {
     const { name, value } = e.target
+    // When membership type changes, auto-recalculate the end date
     if (name === 'membershipType') {
       setFormData(prev => ({
         ...prev,
@@ -48,7 +52,13 @@ function MemberForm({ onClose, onSuccess, editData }) {
       if (editData) {
         await api.patch(`/members/${editData._id}`, {
           membershipType: formData.membershipType,
-          subscriptionEnd: formData.subscriptionEnd,
+          membershipStatus: formData.membershipStatus,
+          // If admin is setting status to active, recalculate dates from today
+          // If paused or expired, we don't touch the dates
+          ...(formData.membershipStatus === 'active' && {
+            subscriptionStart: new Date(),
+            subscriptionEnd: calculateEndDate(formData.membershipType),
+          }),
           height: formData.height,
           initialWeight: formData.initialWeight,
           bloodGroup: formData.bloodGroup,
@@ -56,11 +66,9 @@ function MemberForm({ onClose, onSuccess, editData }) {
         onSuccess()
         onClose()
       } else {
-        // On create — store the response instead of closing
-        // so we can show the generated memberCode to the admin
         const res = await api.post('/members', formData)
         setCreatedMember(res.data.data.member)
-        onSuccess() // refresh the members list in background
+        onSuccess()
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Something went wrong')
@@ -69,7 +77,7 @@ function MemberForm({ onClose, onSuccess, editData }) {
     }
   }
 
-  // ── Success screen shown after member is created ──────────────────────────
+  // ── Success screen after member creation ──────────────────────────────────
   if (createdMember) {
     return (
       <FormModal title="Member Created" onClose={onClose}>
@@ -111,21 +119,35 @@ function MemberForm({ onClose, onSuccess, editData }) {
           </>
         )}
 
+        {/* Status dropdown — only shown in edit mode */}
+        {editData && (
+          <Select label="Membership Status" name="membershipStatus" value={formData.membershipStatus} onChange={set}>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="expired">Expired</option>
+          </Select>
+        )}
+
         <Select label="Membership Type" name="membershipType" value={formData.membershipType} onChange={set}>
           <option value="monthly">Monthly</option>
           <option value="quarterly">Quarterly</option>
           <option value="yearly">Yearly</option>
         </Select>
 
-        <div className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3">
-          <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-0.5">Subscription End Date</p>
-          <p className="text-sm font-semibold text-zinc-900">
-            {new Date(formData.subscriptionEnd).toLocaleDateString('en-GB', {
-              year: 'numeric', month: 'long', day: 'numeric'
-            })}
-          </p>
-          <p className="text-xs text-zinc-500 mt-0.5">Auto-calculated from today</p>
-        </div>
+        {/* Only show the new end date preview when creating OR when reactivating */}
+        {(!editData || formData.membershipStatus === 'active') && (
+          <div className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3">
+            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-0.5">
+              {editData ? 'New Subscription End Date' : 'Subscription End Date'}
+            </p>
+            <p className="text-sm font-semibold text-zinc-900">
+              {new Date(calculateEndDate(formData.membershipType)).toLocaleDateString('en-GB', {
+                year: 'numeric', month: 'long', day: 'numeric'
+              })}
+            </p>
+            <p className="text-xs text-zinc-500 mt-0.5">Auto-calculated from today</p>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-4">
           <Input label="Height (cm)" type="number" name="height" value={formData.height} onChange={set} placeholder="170" />

@@ -6,6 +6,7 @@ function TrainerForm({ onClose, onSuccess, editData }) {
   const [formData, setFormData] = useState({
     name: editData?.userId?.name || '',
     email: editData?.userId?.email || '',
+    // In edit mode password starts empty — only sent if admin types something
     password: '',
     specialization: editData?.specialization?.join(', ') || '',
     certifications: editData?.certifications?.join(', ') || '',
@@ -27,7 +28,12 @@ function TrainerForm({ onClose, onSuccess, editData }) {
     try {
       const toArray = (str) => str.split(',').map(s => s.trim()).filter(Boolean)
       if (editData) {
-        await api.patch(`/trainers/${editData._id}`, {
+        // Build the patch payload
+        // name and email always included
+        // password only included if admin actually typed something
+        const payload = {
+          name: formData.name,
+          email: formData.email,
           specialization: toArray(formData.specialization),
           certifications: toArray(formData.certifications),
           experience: formData.experience,
@@ -35,7 +41,12 @@ function TrainerForm({ onClose, onSuccess, editData }) {
           employmentType: formData.employmentType,
           salary: formData.salary,
           maxMembers: formData.maxMembers,
-        })
+        }
+        // Only add password to payload if it was filled in
+        if (formData.password) {
+          payload.password = formData.password
+        }
+        await api.patch(`/trainers/${editData._id}`, payload)
       } else {
         await api.post('/trainers', {
           ...formData,
@@ -56,13 +67,23 @@ function TrainerForm({ onClose, onSuccess, editData }) {
     <FormModal title={editData ? 'Edit Trainer' : 'Add Trainer'} onClose={onClose}>
       {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-4">
-        {!editData && (
-          <>
-            <Input label="Full Name" name="name" value={formData.name} onChange={set} required placeholder="Jane Doe" />
-            <Input label="Email" type="email" name="email" value={formData.email} onChange={set} required placeholder="jane@gym.com" />
-            <Input label="Password" type="password" name="password" value={formData.password} onChange={set} required placeholder="••••••••" />
-          </>
-        )}
+
+        {/* Name and email shown in both create and edit mode */}
+        <Input label="Full Name" name="name" value={formData.name} onChange={set} required placeholder="Jane Doe" />
+        <Input label="Email" type="email" name="email" value={formData.email} onChange={set} required placeholder="jane@gym.com" />
+
+        {/* Password — required on create, optional on edit */}
+        <div>
+          <Input
+            label={editData ? 'New Password (leave blank to keep current)' : 'Password'}
+            type="password"
+            name="password"
+            value={formData.password}
+            onChange={set}
+            required={!editData}
+            placeholder="••••••••"
+          />
+        </div>
 
         <Input label="Specialization (comma separated)" name="specialization" value={formData.specialization} onChange={set} required placeholder="Weight Training, Yoga" />
         <Input label="Certifications (comma separated)" name="certifications" value={formData.certifications} onChange={set} placeholder="ACE, NASM" />
@@ -78,7 +99,7 @@ function TrainerForm({ onClose, onSuccess, editData }) {
             <option value="part-time">Part Time</option>
             <option value="contract">Contract</option>
           </Select>
-          <Input label="Salary (Rupees)" type="number" name="salary" value={formData.salary} onChange={set} placeholder="3000" />
+          <Input label="Salary (Rupees)" type="number" name="salary" value={formData.salary} onChange={set} placeholder="30000" />
         </div>
 
         <Textarea label="Bio" name="bio" value={formData.bio} onChange={set} rows={3} placeholder="Brief bio..." />

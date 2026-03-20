@@ -151,7 +151,7 @@ function TrainerDetailPage() {
                 {members.length} member{members.length !== 1 ? 's' : ''}
               </Badge>
             </div>
-
+            <div className='overflow-auto'>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-zinc-200">
@@ -188,6 +188,7 @@ function TrainerDetailPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </Card>
         </div>
       </div>
