@@ -18,6 +18,8 @@ function Login() {
     e.preventDefault();
     setLoading(true);
     setError("");
+
+    window.__sessionExpired = false
     try {
       const response = await api.post("/auth/login", {
         email,
@@ -28,7 +30,14 @@ function Login() {
       login(user, accessToken);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+       console.error('Status:', err.response?.status)
+  console.error('Data:', err.response?.data)
+  
+  if (err.response?.status === 429) {
+    setError('Too many attempts — restart your backend server')
+  } else {
+    setError(err.response?.data?.message || 'Login failed')
+  }
     } finally {
       setLoading(false);
     }

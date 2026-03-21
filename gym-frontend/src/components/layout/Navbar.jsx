@@ -7,11 +7,13 @@ function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogout = async () => {
-    try { await api.post('/auth/logout') } catch {}
-    logout()
-    navigate('/login')
-  }
+ const handleLogout = async () => {
+  localStorage.removeItem('accessToken')
+  localStorage.removeItem('user')
+  try { await api.post('/auth/logout') } catch {}
+  logout()
+  navigate('/login')
+}
 
   const initials = user?.name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
 
