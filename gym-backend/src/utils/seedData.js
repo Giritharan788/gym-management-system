@@ -116,7 +116,8 @@ const seedData = async () => {
         assignedTrainerId: trainerUser._id,
         height: 170 + i * 5,
         initialWeight: 70 + i * 5,
-        bloodGroup: ['A+', 'B+', 'O+'][i]
+        bloodGroup: ['A+', 'B+', 'O+'][i],
+        memberCode: 1000 + i
       });
 
       console.log('👥 Created member:', memberUser.name);
