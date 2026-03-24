@@ -19,8 +19,11 @@ function AttendancePage() {
       ])
       setTodayList(todayRes.data.data.attendances.all)
       setCurrentlyIn(currentRes.data.data.members)
-    } catch { console.error('Failed to load attendance') }
-    finally { setLoading(false) }
+    } catch {
+      console.error('Failed to load attendance')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleCheckOut = async (attendanceId) => {
@@ -38,7 +41,9 @@ function AttendancePage() {
     <div className="space-y-5">
       <div className="mb-6">
         <h1 className="text-2xl font-black text-zinc-900 tracking-tight">Attendance</h1>
-        <p className="text-sm font-medium text-zinc-500 mt-0.5">Track member check-ins and check-outs</p>
+        <p className="text-sm font-medium text-zinc-500 mt-0.5">
+          Track member check-ins and check-outs
+        </p>
       </div>
 
       {/* Currently In Gym */}
@@ -48,14 +53,20 @@ function AttendancePage() {
           Currently In Gym
           <Badge variant="success">{currentlyIn.length} inside</Badge>
         </h2>
+
         {currentlyIn.length === 0 ? (
           <p className="text-sm text-zinc-600 font-medium">Nobody currently in gym</p>
         ) : (
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {currentlyIn.map(record => (
-              <div key={record._id} className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+              <div
+                key={record._id}
+                className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-200"
+              >
                 <div>
-                  <p className="text-sm font-semibold text-zinc-900">{record.memberId?.userId?.name}</p>
+                  <p className="text-sm font-semibold text-zinc-900">
+                    {record.memberId?.userId?.name}
+                  </p>
                   <p className="text-xs text-zinc-600 flex items-center gap-1 mt-0.5">
                     <Clock size={10} /> {record.checkInTime}
                   </p>
@@ -72,12 +83,14 @@ function AttendancePage() {
         )}
       </Card>
 
-      {/* Today's table */}
+      {/* Today's full attendance table */}
       <Card className="overflow-hidden">
         <div className="px-6 py-4 border-b border-zinc-200 bg-zinc-50">
           <h2 className="text-sm font-bold text-zinc-800">
             Today's Attendance
-            <span className="text-zinc-500 font-medium ml-2 text-xs">({todayList.length} check-ins)</span>
+            <span className="text-zinc-500 font-medium ml-2 text-xs">
+              ({todayList.length} check-ins)
+            </span>
           </h2>
         </div>
         <div className="overflow-x-auto">
@@ -85,25 +98,42 @@ function AttendancePage() {
             <thead>
               <tr className="border-b border-zinc-200">
                 {['Member', 'Check In', 'Check Out', 'Status'].map(h => (
-                  <th key={h} className="text-left px-6 py-3.5 text-xs font-bold text-zinc-600 uppercase tracking-wider">{h}</th>
+                  <th
+                    key={h}
+                    className="text-left px-6 py-3.5 text-xs font-bold text-zinc-600 uppercase tracking-wider"
+                  >
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {todayList.length === 0 ? (
-                <tr><td colSpan={4} className="text-center py-16 text-zinc-500 text-sm font-medium">No attendance recorded today</td></tr>
-              ) : todayList.map(record => (
-                <tr key={record._id} className="hover:bg-zinc-50 transition-colors">
-                  <td className="px-6 py-4 font-semibold text-zinc-900">{record.memberId?.userId?.name}</td>
-                  <td className="px-6 py-4 text-zinc-700 font-medium">{record.checkInTime}</td>
-                  <td className="px-6 py-4 text-zinc-700 font-medium">{record.checkOutTime || '—'}</td>
-                  <td className="px-6 py-4">
-                    <Badge variant={record.checkOutTime ? 'default' : 'success'}>
-                      {record.checkOutTime ? 'Left' : 'Inside'}
-                    </Badge>
+                <tr>
+                  <td colSpan={4} className="text-center py-16 text-zinc-500 text-sm font-medium">
+                    No attendance recorded today
                   </td>
                 </tr>
-              ))}
+              ) : (
+                todayList.map(record => (
+                  <tr key={record._id} className="hover:bg-zinc-50 transition-colors">
+                    <td className="px-6 py-4 font-semibold text-zinc-900">
+                      {record.memberId?.userId?.name}
+                    </td>
+                    <td className="px-6 py-4 text-zinc-700 font-medium">
+                      {record.checkInTime}
+                    </td>
+                    <td className="px-6 py-4 text-zinc-700 font-medium">
+                      {record.checkOutTime || '—'}
+                    </td>
+                    <td className="px-6 py-4">
+                      <Badge variant={record.checkOutTime ? 'default' : 'success'}>
+                        {record.checkOutTime ? 'Left' : 'Inside'}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

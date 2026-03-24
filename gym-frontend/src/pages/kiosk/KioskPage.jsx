@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
-import { Maximize, Minimize } from "lucide-react";
+import { Maximize, Minimize, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 
 const RESET_DELAY = 4000;
 
@@ -16,9 +15,8 @@ function KioskPage() {
   const inputRef = useRef(null);
   const resetTimer = useRef(null);
   const { user } = useAuth();
-
-  // Keep input focused always
   const navigate = useNavigate();
+
   useEffect(() => {
     inputRef.current?.focus();
   }, [status]);
@@ -27,8 +25,6 @@ function KioskPage() {
     return () => clearTimeout(resetTimer.current);
   }, []);
 
-  // Toggle fullscreen using browser Fullscreen API
-  // document.documentElement = the entire <html> element = whole screen
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen();
@@ -39,8 +35,6 @@ function KioskPage() {
     }
   };
 
-  // Sync state if user exits fullscreen via Escape key
-  // Without this, the button icon would still show "Minimize" even after Esc
   useEffect(() => {
     const handleChange = () => setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", handleChange);
@@ -63,13 +57,16 @@ function KioskPage() {
         memberCode: parseInt(code),
         orgId: user.orgId,
       });
+
+      // res.data is the FULL response body.
+      // Its shape is: { status, action, message, data: { memberName, ... } }
+      // We store the whole thing so we can read both result.action and result.data.memberName
       setStatus("success");
       setResult(res.data);
+
     } catch (err) {
       setStatus("error");
-      setResult({
-        message: err.response?.data?.message || "Something went wrong",
-      });
+      setResult({ message: err.response?.data?.message || "Something went wrong" });
     } finally {
       setLoading(false);
       resetTimer.current = setTimeout(handleReset, RESET_DELAY);
@@ -83,9 +80,22 @@ function KioskPage() {
     setResult(null);
   };
 
+  // THE ROOT CAUSE FIX:
+  // OLD code used:  result.data?.action  — looks INSIDE the `data` object → always undefined
+  // NEW code uses:  result?.action       — reads from the TOP LEVEL of the response → correct
+  //
+  // API response structure:
+  //   { status: "success", action: "check-in",  ← TOP LEVEL
+  //     data: { memberName: "...", checkInTime: "..." } }  ← memberName is inside data (correct)
+  //
+  // Because result.data?.action was always undefined, the ternary
+  //   undefined === "check-in"  →  false  →  always showed "Checked Out!"
+  // even on the very first check-in of the day. That was the bug.
+  const isCheckIn = result?.action === "check-in";
+
   return (
     <div className="min-h-screen bg-zinc-50 flex flex-col items-center justify-center p-6">
-      {/* Fullscreen toggle button — top left corner */}
+
       <button
         onClick={toggleFullscreen}
         className="fixed top-4 left-4 w-9 h-9 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-zinc-800 transition-all shadow-sm z-50"
@@ -101,80 +111,75 @@ function KioskPage() {
       >
         <ArrowLeft size={15} />
       </button>
+
       <div className="w-full max-w-sm">
-        {/* Logo / Title */}
+
         <div className="text-center mb-10">
           <div className="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <span className="text-white text-2xl font-black">G</span>
           </div>
-          <h1 className="text-2xl font-black text-zinc-900 tracking-tight">
-            Welcome
-          </h1>
+          <h1 className="text-2xl font-black text-zinc-900 tracking-tight">Welcome</h1>
           <p className="text-sm text-zinc-500 font-medium mt-1">
             Enter your member code to check in or check out
           </p>
         </div>
 
-        {/* Result message */}
+        {/* Result screen */}
         {status && result && (
           <div
             className={`rounded-2xl p-6 mb-6 text-center border ${
-              status === "success"
-                ? result.data?.action === "check-in"
-                  ? "bg-emerald-50 border-emerald-200"
-                  : "bg-indigo-50 border-indigo-200"
-                : "bg-red-50 border-red-200"
+              status === "error"
+                ? "bg-red-50 border-red-200"
+                : isCheckIn
+                ? "bg-emerald-50 border-emerald-200"
+                : "bg-indigo-50 border-indigo-200"
             }`}
           >
+            {/* FIXED: was result.data?.action === "check-in", now uses isCheckIn */}
             <p className="text-4xl mb-2">
-              {status === "error"
-                ? "❌"
-                : result.data?.action === "check-in"
-                ? "👋"
-                : "✅"}
+              {status === "error" ? "❌" : isCheckIn ? "👋" : "✅"}
             </p>
+
             <p
               className={`text-lg font-black ${
                 status === "error"
                   ? "text-red-700"
-                  : result.data?.action === "check-in"
+                  : isCheckIn
                   ? "text-emerald-700"
                   : "text-indigo-700"
               }`}
             >
-              {status === "error"
-                ? "Oops!"
-                : result.data?.action === "check-in"
-                ? "Checked In!"
-                : "Checked Out!"}
+              {status === "error" ? "Oops!" : isCheckIn ? "Checked In!" : "Checked Out!"}
             </p>
+
             {status === "success" && (
               <>
+                {/* result.data.memberName is correct — memberName IS inside data */}
                 <p className="text-zinc-800 font-bold text-base mt-1">
                   {result.data?.memberName}
                 </p>
                 <p className="text-zinc-500 text-sm mt-0.5">
-                  {result.data?.action === "check-in"
+                  {isCheckIn
                     ? `at ${result.data?.checkInTime}`
                     : `Session: ${
                         result.data?.sessionDuration != null
                           ? result.data.sessionDuration >= 60
-                            ? `${Math.floor(
-                                result.data.sessionDuration / 60,
-                              )}h ${result.data.sessionDuration % 60}m`
+                            ? `${Math.floor(result.data.sessionDuration / 60)}h ${result.data.sessionDuration % 60}m`
                             : `${result.data.sessionDuration}m`
                           : "N/A"
-                      }`}
+                      }`
+                  }
                 </p>
               </>
             )}
+
             {status === "error" && (
               <p className="text-red-600 text-sm mt-1">{result.message}</p>
             )}
           </div>
         )}
 
-        {/* Input form */}
+        {/* Code entry form */}
         {!status && (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -208,7 +213,6 @@ function KioskPage() {
           </form>
         )}
 
-        {/* Next member button */}
         {status && (
           <button
             onClick={handleReset}
