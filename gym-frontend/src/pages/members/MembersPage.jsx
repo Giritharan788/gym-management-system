@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../../api/axios";
+import { useAuth } from "../../context/AuthContext";
 import MemberForm from "./MemberForm";
 import {
   Button,
@@ -13,6 +14,8 @@ import {
 import { Search, Plus } from "lucide-react";
 
 function MembersPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [members, setMembers] = useState([]);
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -110,9 +113,11 @@ function MembersPage() {
         title="Members"
         count={filtered.length}
         action={
-          <Button onClick={() => setShowForm(true)}>
-            <Plus size={14} /> Add Member
-          </Button>
+          isAdmin ? (
+            <Button onClick={() => setShowForm(true)}>
+              <Plus size={14} /> Add Member
+            </Button>
+          ) : null
         }
       />
 
@@ -138,8 +143,8 @@ function MembersPage() {
           "Membership",
           "Status",
           "Expires",
-          "Trainer",
-          "Actions",
+          ...(isAdmin ? ["Trainer"] : []),
+          ...(isAdmin ? ["Actions"] : []),
         ]}
       >
         {filtered.length === 0 ? (
@@ -173,45 +178,49 @@ function MembersPage() {
               <td className="px-6 py-4 text-zinc-600 text-sm font-medium">
                 {new Date(member.subscriptionEnd).toLocaleDateString("en-GB")}
               </td>
-              <td className="px-6 py-4">
-                <select
-                  value={
-                    member.assignedTrainerId?._id ||
-                    member.assignedTrainerId ||
-                    ""
-                  }
-                  onChange={(e) => handleAssign(member._id, e.target.value)}
-                  className="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
-                >
-                  <option value="">Unassigned</option>
-                  {trainers.map((t) => (
-                    <option key={t._id} value={t.userId?._id}>
-                      {t.userId?.name}
-                    </option>
-                  ))}
-                </select>
-              </td>
-              <td className="px-6 py-4">
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setEditMember(member);
-                      setShowForm(true);
-                    }}
+              {isAdmin && (
+                <td className="px-6 py-4">
+                  <select
+                    value={
+                      member.assignedTrainerId?._id ||
+                      member.assignedTrainerId ||
+                      ""
+                    }
+                    onChange={(e) => handleAssign(member._id, e.target.value)}
+                    className="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
                   >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => setConfirmDelete(member._id)}
-                  >
-                    Delete
-                  </Button>
-                </div>
-              </td>
+                    <option value="">Unassigned</option>
+                    {trainers.map((t) => (
+                      <option key={t._id} value={t.userId?._id}>
+                        {t.userId?.name}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+              )}
+              {isAdmin && (
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setEditMember(member);
+                        setShowForm(true);
+                      }}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => setConfirmDelete(member._id)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </td>
+              )}
             </tr>
           ))
         )}

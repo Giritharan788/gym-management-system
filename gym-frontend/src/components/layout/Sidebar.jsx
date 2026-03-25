@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', role: ['admin'] },
+  { path: '/trainer-dashboard', label: 'My Dashboard', role: ['trainer'] },
   { path: '/members', label: 'Members', role: ['admin', 'trainer'] },
   { path: '/trainers', label: 'Trainers', role: ['admin'] },
   { path: '/attendance', label: 'Attendance', role: ['admin', 'trainer'] },

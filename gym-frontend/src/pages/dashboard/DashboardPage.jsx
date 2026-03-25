@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
+import { useAuth } from '../../context/AuthContext'
 import api from '../../api/axios'
 import { Users, UserCheck, CalendarCheck, Activity, AlertCircle, CheckCircle } from 'lucide-react'
 import { LoadingState } from '../../components/ui'
 
-function StatCard({ title, value, icon: Icon, iconBg, iconColor, borderColor, description }) {
+function StatCard({ title, value, icon, iconBg, iconColor, borderColor, description }) {
+  const Icon = icon
   return (
     <div className={`bg-white rounded-xl border border-l-4 ${borderColor} p-5 flex items-center gap-4`}>
       <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
@@ -19,17 +21,23 @@ function StatCard({ title, value, icon: Icon, iconBg, iconColor, borderColor, de
 }
 
 function DashboardPage() {
+  const { user } = useAuth()
   const [stats, setStats] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const loading = user?.role === 'admin' && stats === null && error === ''
+
   useEffect(() => {
+    if (user?.role !== 'admin') {
+      return
+    }
+
     api.get('/analytics/dashboard')
       .then(r => setStats(r.data.data))
       .catch(() => setError('Failed to load dashboard'))
-      .finally(() => setLoading(false))
-  }, [])
+  }, [user])
 
+  if (user?.role !== 'admin') return <div className="bg-red-50 border border-red-100 text-red-600 text-sm px-4 py-3 rounded-xl">Unauthorized access</div>
   if (loading) return <LoadingState message="Loading dashboard..." />
   if (error) return <div className="bg-red-50 border border-red-100 text-red-600 text-sm px-4 py-3 rounded-xl">{error}</div>
 

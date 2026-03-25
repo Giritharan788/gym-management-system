@@ -14,6 +14,13 @@ function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const getHomeRoute = (role) => {
+    if (role === "admin") return "/dashboard"
+    if (role === "trainer") return "/trainer-dashboard"
+    if (role === "member") return "/progress"
+    return "/dashboard"
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -28,16 +35,16 @@ function Login() {
       });
       const { accessToken, user } = response.data.data;
       login(user, accessToken);
-      navigate("/dashboard");
+      navigate(getHomeRoute(user?.role), { replace: true });
     } catch (err) {
-       console.error('Status:', err.response?.status)
-  console.error('Data:', err.response?.data)
-  
-  if (err.response?.status === 429) {
-    setError('Too many attempts — restart your backend server')
-  } else {
-    setError(err.response?.data?.message || 'Login failed')
-  }
+      console.error("Status:", err.response?.status)
+      console.error("Data:", err.response?.data)
+
+      if (err.response?.status === 429) {
+        setError("Too many attempts — restart your backend server")
+      } else {
+        setError(err.response?.data?.message || "Login failed")
+      }
     } finally {
       setLoading(false);
     }
