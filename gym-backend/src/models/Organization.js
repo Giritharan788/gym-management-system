@@ -141,10 +141,9 @@ const organizationSchema = new mongoose.Schema(
 // ============================================
 
 /**
- * Unique index on email
- * Each gym must have a unique contact email
+ * Additional indexes for performance
+ * Note: email already has unique index via schema definition
  */
-organizationSchema.index({ email: 1 }, { unique: true });
 
 
 // ============================================

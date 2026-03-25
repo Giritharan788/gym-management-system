@@ -16,6 +16,7 @@ const errorHandler = require('./middleware/errorHandler')
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+console.log("ENV CHECK:", process.env.MONGO_URI);
 
 connectDatabase();
 
@@ -114,4 +115,5 @@ app.listen(PORT, () => {
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`📡 Server running on: http://localhost:${PORT}`);
   console.log(`🔗 Health check: http://localhost:${PORT}/api/health`);
+  
 });
