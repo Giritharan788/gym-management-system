@@ -28,9 +28,18 @@ function WorkoutPage() {
     try {
       setLoading(true)
       if (role === 'member') {
-        const res = await api.get('/workout-plans/my-plan')
-        const plan = res.data.data.plan
-        setPlans(plan ? [plan] : [])
+        try {
+          const res = await api.get('/workout-plans/my-plan')
+          const plan = res.data.data.plan
+          setPlans(plan ? [plan] : [])
+        } catch (err) {
+          // 404 means no plan assigned yet — that's OK, not an error
+          if (err.response?.status === 404) {
+            setPlans([])
+          } else {
+            setError('Failed to load workout plans')
+          }
+        }
       } else {
         const res = await api.get('/workout-plans', {
           params: filterMemberId ? { memberId: filterMemberId } : {}

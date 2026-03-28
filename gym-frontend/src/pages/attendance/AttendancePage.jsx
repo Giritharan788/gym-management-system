@@ -1,6 +1,7 @@
 // gym-frontend/src/pages/attendance/AttendancePage.jsx
 
 import { useState } from 'react'
+import { useAuth } from '../../context/AuthContext'
 import TodayAttendance from './TodayAttendance.jsx'
 import AttendanceHistory from './AttendanceHistory.jsx'
 
@@ -38,6 +39,8 @@ function TabButton({ label, isActive, onClick }) {
 function AttendancePage() {
   // 'today' is the default tab when the page first loads
   const [activeTab, setActiveTab] = useState('today')
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'admin'
 
   return (
     <div>
@@ -47,7 +50,9 @@ function AttendancePage() {
           Attendance
         </h1>
         <p className="text-sm font-medium text-zinc-500 mt-0.5">
-          Track member check-ins and check-outs
+          {isAdmin
+            ? 'Track member check-ins and check-outs'
+            : "View your members' attendance"}
         </p>
       </div>
 

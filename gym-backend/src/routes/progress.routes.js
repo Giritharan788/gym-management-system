@@ -29,7 +29,7 @@ const { authenticate, authorize } = require('../middleware/auth');
 /**
  * @route   POST /api/progress
  * @desc    Create a new progress log entry
- * @access  Private (Trainer/Member only - Admin cannot create)
+ * @access  Private (Member only - members log their own progress)
  * @body    {
  *   memberId: string (required),
  *   weight: number (required, in kg),
@@ -42,14 +42,13 @@ const { authenticate, authorize } = require('../middleware/auth');
  *     thighs: number (optional),
  *     calves: number (optional)
  *   },
- *   trainerNotes: string (optional, trainer only),
- *   memberNotes: string (optional, member only)
+ *   memberNotes: string (optional)
  * }
  */
 router.post(
   '/',
   authenticate,
-  authorize(['trainer', 'member']),
+  authorize(['member']),
   createProgressLog
 );
 
@@ -169,24 +168,21 @@ router.get(
 /**
  * @route   PATCH /api/progress/:id
  * @desc    Update a progress log entry
- * @access  Private (Trainer who created it/Member who created it - Admin cannot update)
+ * @access  Private (Member who created it only)
  * @params  {
  *   id: string (Progress Log ID)
  * }
  * @body    {
  *   weight: number (optional),
  *   measurements: object (optional),
- *   trainerNotes: string (optional, trainer only),
- *   memberNotes: string (optional, member only)
+ *   memberNotes: string (optional)
  * }
- * @notes   - Trainers can only update logs they created
- *          - Members can only update self-logged entries
- *          - Admins CANNOT update logs (data integrity)
+ * @notes   - Members can only update their own self-logged entries
  */
 router.patch(
   '/:id',
   authenticate,
-  authorize(['trainer', 'member']),
+  authorize(['member']),
   updateProgressLog
 );
 
@@ -194,18 +190,17 @@ router.patch(
 /**
  * @route   DELETE /api/progress/:id
  * @desc    Delete a progress log entry
- * @access  Private (Admin/Trainer who created it/Member who created it)
+ * @access  Private (Admin/Member who created it)
  * @params  {
  *   id: string (Progress Log ID)
  * }
  * @notes   - Admins can delete any log
- *          - Trainers can delete logs they created
- *          - Members can delete self-logged entries
+ *          - Members can delete their own self-logged entries
  */
 router.delete(
   '/:id',
   authenticate,
-  authorize(['admin', 'trainer', 'member']),
+  authorize(['admin', 'member']),
   deleteProgressLog
 );
 

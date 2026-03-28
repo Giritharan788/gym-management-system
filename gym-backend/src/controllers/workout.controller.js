@@ -38,10 +38,10 @@ const createWorkoutPlan = async (req, res) => {
     }
 
     // 2. Find member
-    const member = await Member.findOne({ 
-      _id: memberId, 
-      orgId, 
-      isActive: true 
+    const member = await Member.findOne({
+      _id: memberId,
+      orgId,
+      isActive: true
     });
 
     if (!member) {
@@ -51,8 +51,8 @@ const createWorkoutPlan = async (req, res) => {
       });
     }
 
-    // 3. Check if trainer is assigned to this member (optional check)
-    if (member.assignedTrainerId && member.assignedTrainerId.toString() !== trainerId) {
+    // 3. Check if trainer is assigned to this member (required for trainer)
+    if (!member.assignedTrainerId || member.assignedTrainerId.toString() !== trainerId) {
       return res.status(403).json({
         status: 'error',
         message: 'You can only create workout plans for members assigned to you'
@@ -91,10 +91,10 @@ const createWorkoutPlan = async (req, res) => {
 
     // 6. Deactivate any previous active plans for this member
     await WorkoutPlan.updateMany(
-      { 
-        memberId, 
+      {
+        memberId,
         _id: { $ne: workoutPlan._id },
-        isActive: true 
+        isActive: true
       },
       { isActive: false }
     );
@@ -447,7 +447,7 @@ const updateWorkoutPlan = async (req, res) => {
     // 3. Update fields
     if (planName !== undefined) plan.planName = planName;
     if (generalNotes !== undefined) plan.generalNotes = generalNotes;
-    
+
     if (days !== undefined) {
       // Validate days array
       if (!Array.isArray(days) || days.length === 0) {

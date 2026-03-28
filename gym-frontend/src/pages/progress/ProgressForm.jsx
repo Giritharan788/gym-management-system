@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import api from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
-import { FormModal, Input, Select, Textarea, Button, ErrorBanner } from '../../components/ui'
+import { FormModal, Input, Textarea, Button, ErrorBanner } from '../../components/ui'
 
-function ProgressForm({ onClose, onSuccess, editData, members }) {
+function ProgressForm({ onClose, onSuccess, editData, members, myMemberId }) {
   const { user } = useAuth()
   const role = user?.role
 
@@ -12,7 +12,6 @@ function ProgressForm({ onClose, onSuccess, editData, members }) {
     date: new Date().toISOString().split('T')[0],
     weight: '',
     measurements: { chest: '', waist: '', hips: '', biceps: '', thighs: '', calves: '' },
-    trainerNotes: '',
     memberNotes: ''
   })
   const [loading, setLoading] = useState(false)
@@ -32,11 +31,13 @@ function ProgressForm({ onClose, onSuccess, editData, members }) {
           thighs: editData.measurements?.thighs || '',
           calves: editData.measurements?.calves || '',
         },
-        trainerNotes: editData.trainerNotes || '',
         memberNotes: editData.memberNotes || ''
       })
+    } else if (role === 'member' && myMemberId) {
+      // Auto-set the member's own ID — they can only log for themselves
+      setFormData(prev => ({ ...prev, memberId: myMemberId }))
     }
-  }, [editData])
+  }, [editData, myMemberId])
 
   const set = (e) => setFormData({ ...formData, [e.target.name]: e.target.value })
   const setMeasurement = (e) => setFormData({
@@ -68,15 +69,9 @@ function ProgressForm({ onClose, onSuccess, editData, members }) {
   }
 
   return (
-    <FormModal title={editData ? 'Edit Progress Log' : 'Add Progress Log'} onClose={onClose}>
+    <FormModal title={editData ? 'Edit Progress Log' : 'Log My Progress'} onClose={onClose}>
       {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-4">
-        {!editData && (
-          <Select label="Member" name="memberId" value={formData.memberId} onChange={set} required>
-            <option value="">Select a member</option>
-            {members.map(m => <option key={m._id} value={m._id}>{m.userId?.name}</option>)}
-          </Select>
-        )}
 
         <div className="grid grid-cols-2 gap-4">
           <Input label="Date" type="date" name="date" value={formData.date} onChange={set} required />
@@ -84,7 +79,7 @@ function ProgressForm({ onClose, onSuccess, editData, members }) {
         </div>
 
         <div>
-          <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide mb-3">Measurements (cm) — optional</p>
+          <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide mb-3">Body Measurements (cm) — optional</p>
           <div className="grid grid-cols-3 gap-3">
             {['chest', 'waist', 'hips', 'biceps', 'thighs', 'calves'].map(field => (
               <Input key={field} label={field} type="number" name={field} value={formData.measurements[field]} onChange={setMeasurement} step="0.1" placeholder="—" />
@@ -92,17 +87,12 @@ function ProgressForm({ onClose, onSuccess, editData, members }) {
           </div>
         </div>
 
-        {role === 'trainer' && (
-          <Textarea label="Trainer Notes" name="trainerNotes" value={formData.trainerNotes} onChange={set} rows={3} placeholder="Notes about this session..." />
-        )}
-        {role === 'member' && (
-          <Textarea label="My Notes" name="memberNotes" value={formData.memberNotes} onChange={set} rows={3} placeholder="How are you feeling?" />
-        )}
+        <Textarea label="Notes" name="memberNotes" value={formData.memberNotes} onChange={set} rows={3} placeholder="How are you feeling? Any observations..." />
 
         <div className="flex gap-3 pt-2">
           <Button type="button" variant="secondary" className="flex-1" onClick={onClose}>Cancel</Button>
           <Button type="submit" className="flex-1" disabled={loading}>
-            {loading ? 'Saving...' : editData ? 'Update Log' : 'Add Log'}
+            {loading ? 'Saving...' : editData ? 'Update Log' : 'Save Log'}
           </Button>
         </div>
       </form>

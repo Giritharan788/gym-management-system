@@ -8,6 +8,7 @@
   const Member = require('../models/Member');
   const Organization = require('../models/Organization');
   const Trainer = require('../models/Trainer');
+  const Attendance = require('../models/Attendance');
 
 
   // ============================================
@@ -529,6 +530,122 @@ await Member.updateMany(
 
 
   // ============================================
+  // GET MY PROFILE (Member views own)
+  // ============================================
+
+  /**
+   * Get logged-in member's own profile with attendance stats
+   * @route GET /api/members/me
+   * @access Private (Member role)
+   */
+  const getMyProfile = async (req, res) => {
+    try {
+      const userId = req.user.userId;
+      const orgId = req.user.orgId;
+
+      // Find member profile
+      const member = await Member.findOne({ userId, orgId, isActive: true })
+        .populate('userId', 'name email createdAt')
+        .populate('assignedTrainerId', 'name email');
+
+      if (!member) {
+        return res.status(404).json({
+          status: 'error',
+          message: 'Member profile not found'
+        });
+      }
+
+      // Get attendance stats
+      const attendances = await Attendance.find({ memberId: member._id })
+        .sort({ date: -1 });
+
+      const totalVisits = attendances.length;
+      const currentMonth = new Date().toISOString().substring(0, 7);
+      const thisMonth = attendances.filter(a => a.date.substring(0, 7) === currentMonth).length;
+
+      // Days until expiry
+      const now = new Date();
+      const expiryDate = new Date(member.subscriptionEnd);
+      const daysLeft = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
+
+      res.status(200).json({
+        status: 'success',
+        data: {
+          member,
+          stats: {
+            totalVisits,
+            thisMonth,
+            daysLeft: daysLeft > 0 ? daysLeft : 0
+          }
+        }
+      });
+
+    } catch (error) {
+      console.error('Get my profile error:', error);
+      res.status(500).json({
+        status: 'error',
+        message: 'Failed to retrieve your profile',
+        error: error.message
+      });
+    }
+  };
+
+
+  // ============================================
+  // UPDATE MY PROFILE (Member updates own)
+  // ============================================
+
+  const updateMyProfile = async (req, res) => {
+    try {
+      const userId = req.user.userId;
+      const orgId = req.user.orgId;
+
+      const member = await Member.findOne({ userId, orgId, isActive: true });
+
+      if (!member) {
+        return res.status(404).json({
+          status: 'error',
+          message: 'Member profile not found'
+        });
+      }
+
+      // Only allow updating specific fields (not membership/trainer info)
+      const { height, bloodGroup, medicalConditions, emergencyContact } = req.body;
+
+      if (height !== undefined) member.height = height;
+      if (bloodGroup !== undefined) member.bloodGroup = bloodGroup;
+      if (medicalConditions !== undefined) member.medicalConditions = medicalConditions;
+      if (emergencyContact !== undefined) {
+        member.emergencyContact = {
+          ...member.emergencyContact,
+          ...emergencyContact
+        };
+      }
+
+      await member.save();
+
+      const updated = await Member.findById(member._id)
+        .populate('userId', 'name email createdAt')
+        .populate('assignedTrainerId', 'name email');
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Profile updated successfully',
+        data: { member: updated }
+      });
+
+    } catch (error) {
+      console.error('Update my profile error:', error);
+      res.status(500).json({
+        status: 'error',
+        message: 'Failed to update profile',
+        error: error.message
+      });
+    }
+  };
+
+
+  // ============================================
   // EXPORT CONTROLLER FUNCTIONS
   // ============================================
 
@@ -538,5 +655,7 @@ await Member.updateMany(
     getMemberById,
     updateMember,
     deleteMember,
-    getExpiringMemberships
+    getExpiringMemberships,
+    getMyProfile,
+    updateMyProfile
   };

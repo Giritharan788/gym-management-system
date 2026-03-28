@@ -1,9 +1,10 @@
 // gym-frontend/src/pages/attendance/AttendanceHistory.jsx
 
 import { useState, useEffect } from 'react'
+import { useAuth } from '../../context/AuthContext'
 import api from '../../api/axios'
 import { Badge, Card, LoadingState } from '../../components/ui'
-import { Search, ChevronLeft, ChevronRight, Clock } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock } from 'lucide-react'
 
 // ─── HELPER: Format session duration ─────────────────────────────────────────
 // The backend stores checkInTime and checkOutTime as "HH:MM:SS" strings.
@@ -56,6 +57,8 @@ function thirtyDaysAgoString() {
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 function AttendanceHistory() {
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'admin'
 
   // ── Attendance data state ──────────────────────────────────────────────────
   const [records, setRecords]       = useState([])   // the rows in the table
@@ -89,15 +92,14 @@ function AttendanceHistory() {
     fetchMembers()
   }, [])
 
-  // ── Fetch history whenever currentPage changes ─────────────────────────────
-  // CONCEPT: This effect re-runs every time currentPage changes.
-  // When admin clicks "Next Page", setCurrentPage(currentPage + 1) fires,
-  // React sees currentPage changed, and runs this effect automatically.
-  // We do NOT manually call fetchHistory() after setting the page — the
-  // effect handles it for us.
+  // ── Auto-fetch whenever filters or page change ─────────────────────────────
+  // CONCEPT: This effect watches BOTH currentPage AND filters.
+  // Whenever the user changes a date picker, selects a member from the
+  // dropdown, or clicks Next/Prev page, React detects the state change
+  // and re-runs this effect automatically — no Search button needed.
   useEffect(() => {
     fetchHistory()
-  }, [currentPage])
+  }, [currentPage, filters])
 
   // ── Fetch members for the dropdown ────────────────────────────────────────
   const fetchMembers = async () => {
@@ -150,21 +152,6 @@ function AttendanceHistory() {
     }
   }
 
-  // ── Handle filter form submit ──────────────────────────────────────────────
-  // When admin clicks "Search", we:
-  //   1. Reset to page 1 (because new filters = new result set from the start)
-  //   2. If currentPage is already 1, the useEffect won't fire (no change),
-  //      so we manually call fetchHistory() in that case.
-  const handleSearch = () => {
-    if (currentPage === 1) {
-      // Already on page 1, useEffect won't re-run, so call manually
-      fetchHistory()
-    } else {
-      // Setting page to 1 will trigger the useEffect, which calls fetchHistory
-      setCurrentPage(1)
-    }
-  }
-
   // ── Handle filter field change ─────────────────────────────────────────────
   // CONCEPT: One handler for all three filter fields using computed property names.
   // e.target.name  → 'startDate', 'endDate', or 'memberId'
@@ -172,11 +159,16 @@ function AttendanceHistory() {
   //
   // [e.target.name]: e.target.value  ← computed property name
   // This dynamically sets the key instead of hardcoding it.
+  //
+  // We also reset currentPage to 1 because changing a filter means a new
+  // result set — you always want to start from page 1.
+  // The useEffect watching [currentPage, filters] will auto-fetch.
   const handleFilterChange = (e) => {
     setFilters(prev => ({
-      ...prev,                          // keep all existing filter values
-      [e.target.name]: e.target.value  // update only the one that changed
+      ...prev,
+      [e.target.name]: e.target.value
     }))
+    setCurrentPage(1)
   }
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -227,7 +219,7 @@ function AttendanceHistory() {
           {/* Member dropdown */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-zinc-600 uppercase tracking-wide">
-              Member
+              {isAdmin ? 'Member' : 'My Member'}
             </label>
             <select
               name="memberId"
@@ -237,7 +229,7 @@ function AttendanceHistory() {
                 text-sm text-zinc-900 focus:outline-none focus:border-indigo-400
                 focus:ring-2 focus:ring-indigo-100 transition-all"
             >
-              <option value="">All Members</option>
+              <option value="">{isAdmin ? 'All Members' : 'All My Members'}</option>
               {members.map(m => (
                 <option key={m._id} value={m._id}>
                   {m.userId?.name}
@@ -246,15 +238,6 @@ function AttendanceHistory() {
             </select>
           </div>
 
-          {/* Search button */}
-          <button
-            onClick={handleSearch}
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700
-              text-white text-sm font-semibold px-5 py-2.5 rounded-xl
-              transition-all active:scale-[0.97]"
-          >
-            <Search size={14} /> Search
-          </button>
 
         </div>
       </Card>
@@ -312,6 +295,7 @@ function AttendanceHistory() {
                         className="text-center py-16 text-zinc-500 text-sm font-medium"
                       >
                         No records found for the selected filters
+                        {!isAdmin && ' (only your assigned members are shown)'}
                       </td>
                     </tr>
                   ) : (

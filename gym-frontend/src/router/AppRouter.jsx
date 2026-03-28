@@ -4,6 +4,7 @@ import Login from '../pages/Login'
 import DashboardLayout from '../components/layout/DashboardLayout'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import TrainerDashboard from '../pages/trainer/TrainerDashboard'
+import MemberDashboard from '../pages/member/MemberDashboard'
 import MembersPage from '../pages/members/MembersPage'
 import MemberDetailPage from '../pages/members/MemberDetailPage'
 import TrainersPage from '../pages/trainers/TrainersPage'
@@ -12,11 +13,14 @@ import AttendancePage from '../pages/attendance/AttendancePage'
 import KioskPage from '../pages/kiosk/KioskPage'
 import ProgressPage from '../pages/progress/ProgressPage'
 import WorkoutPage from '../pages/workout/WorkoutPage'
+import DietPlanPage from '../pages/diet/DietPlanPage'
+import ChatPage from '../pages/chat/ChatPage'
+import AnnouncementManager from '../pages/announcements/AnnouncementManager'
 
 const getDefaultRouteForRole = (role) => {
   if (role === 'admin') return '/dashboard'
   if (role === 'trainer') return '/trainer-dashboard'
-  if (role === 'member') return '/progress'
+  if (role === 'member') return '/member-dashboard'
   return '/login'
 }
 
@@ -57,16 +61,30 @@ function AppRouter() {
         >
           <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['admin']}><DashboardPage /></ProtectedRoute>} />
           <Route path="/trainer-dashboard" element={<ProtectedRoute allowedRoles={['trainer']}><TrainerDashboard /></ProtectedRoute>} />
+          <Route path="/member-dashboard" element={<ProtectedRoute allowedRoles={['member']}><MemberDashboard /></ProtectedRoute>} />
           <Route path="/members" element={<ProtectedRoute allowedRoles={['admin','trainer']}><MembersPage /></ProtectedRoute>} />
           <Route path="/members/:id" element={<ProtectedRoute allowedRoles={['admin','trainer']}><MemberDetailPage /></ProtectedRoute>} />
           <Route path="/trainers" element={<ProtectedRoute allowedRoles={['admin']}><TrainersPage /></ProtectedRoute>} />
           <Route path="/trainers/:id" element={<ProtectedRoute allowedRoles={['admin']}><TrainerDetailPage /></ProtectedRoute>} />
           <Route path="/attendance" element={<ProtectedRoute allowedRoles={['admin','trainer']}><AttendancePage /></ProtectedRoute>} />
           <Route path="/progress" element={<ProtectedRoute allowedRoles={['admin','trainer','member']}><ProgressPage /></ProtectedRoute>} />
-          <Route path="/workout-plans" element={<ProtectedRoute allowedRoles={['admin','trainer','member']}><WorkoutPage /></ProtectedRoute>} />
+          <Route path="/workout-plans" element={<WorkoutPage />} />
+          <Route path="/diet-plans" element={<DietPlanPage />} />
+          
+          {/* Chat & Comms */}
+          <Route path="/chat" element={<ChatPage />} />
+          <Route
+            path="/announcements"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AnnouncementManager />
+              </ProtectedRoute>
+            }
+          />
         </Route>
 
         <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )

@@ -12,6 +12,9 @@ const attendanceRoutes = require('./routes/attendance.routes');
 const progressRoutes = require('./routes/progress.routes');
 const workoutRoutes = require('./routes/workout.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
+const dietplanRoutes = require('./routes/dietplan.routes');
+const announcementRoutes = require('./routes/announcement.routes');
+const messageRoutes = require('./routes/message.routes');
 const errorHandler = require('./middleware/errorHandler')
 
 const app = express();
@@ -36,9 +39,6 @@ app.use(cookieParser());
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: process.env.NODE_ENV === 'production' ? 20 : 1000,
-  // Returns JSON instead of plain text
-  // Without this, frontend gets "Too many..." as plain text
-  // which causes JSON.parse to fail and shows "Login failed" instead of real message
   handler: (req, res) => {
     res.status(429).json({
       status: 'error',
@@ -48,8 +48,6 @@ const loginLimiter = rateLimit({
 })
 
 // Generous limit for all other API routes
-// In development 5000 so you never hit it
-// In production 500 per 15 minutes is more than enough for real users
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: process.env.NODE_ENV === 'production' ? 500 : 5000,
@@ -82,7 +80,6 @@ app.get('/api/health', (req, res) => {
 });
 
 // loginLimiter ONLY on login and register
-// All other auth routes (refresh, logout, me) have NO limit
 app.use('/api/auth/login',    loginLimiter, authRoutes)
 app.use('/api/auth/register', loginLimiter, authRoutes)
 app.use('/api/auth',          authRoutes)
@@ -92,6 +89,9 @@ app.use('/api/trainers',      apiLimiter,   trainerRoutes)
 app.use('/api/attendance',    apiLimiter,   attendanceRoutes)
 app.use('/api/progress',      apiLimiter,   progressRoutes)
 app.use('/api/workout-plans', apiLimiter,   workoutRoutes)
+app.use('/api/diet-plans',    apiLimiter,   dietplanRoutes)
+app.use('/api/announcements', apiLimiter,   announcementRoutes)
+app.use('/api/messages',      apiLimiter,   messageRoutes)
 
 app.use((req, res, next) => {
   res.status(404).json({

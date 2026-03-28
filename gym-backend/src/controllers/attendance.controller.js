@@ -155,7 +155,23 @@ const checkOutMember = async (req, res) => {
 const getTodayAttendance = async (req, res) => {
   try {
     const orgId = req.user.orgId;
-    const attendances = await Attendance.findTodayByOrg(orgId);
+    const userRole = req.user.role;
+    const userId = req.user.userId;
+
+    let attendances = await Attendance.findTodayByOrg(orgId);
+
+    // If trainer, filter to only show their assigned members' attendance
+    if (userRole === 'trainer') {
+      const trainerMembers = await Member.find({
+        orgId,
+        assignedTrainerId: userId,
+        isActive: true
+      }).select('_id');
+      const memberIds = trainerMembers.map(m => m._id.toString());
+      attendances = attendances.filter(a =>
+        memberIds.includes(a.memberId?._id?.toString())
+      );
+    }
 
     const currentlyInGym = attendances.filter(a => a.checkOutTime === null);
     const checkedOut = attendances.filter(a => a.checkOutTime !== null);
@@ -206,6 +222,8 @@ const getCurrentlyInGym = async (req, res) => {
 const getAllAttendance = async (req, res) => {
   try {
     const orgId = req.user.orgId;
+    const userRole = req.user.role;
+    const userId = req.user.userId;
     const { memberId, startDate, endDate, page = 1, limit = 50 } = req.query;
 
     let query = { orgId };
@@ -213,6 +231,29 @@ const getAllAttendance = async (req, res) => {
     if (startDate && endDate) query.date = { $gte: startDate, $lte: endDate };
     else if (startDate) query.date = { $gte: startDate };
     else if (endDate) query.date = { $lte: endDate };
+
+    // If trainer, restrict to only their assigned members
+    if (userRole === 'trainer') {
+      const trainerMembers = await Member.find({
+        orgId,
+        assignedTrainerId: userId,
+        isActive: true
+      }).select('_id');
+      const memberIds = trainerMembers.map(m => m._id);
+
+      // If a specific memberId was requested, verify it belongs to this trainer
+      if (memberId) {
+        if (!memberIds.some(id => id.toString() === memberId)) {
+          return res.status(403).json({
+            status: 'error',
+            message: 'You can only view attendance for your assigned members'
+          });
+        }
+      } else {
+        // No specific member requested → filter to only trainer's members
+        query.memberId = { $in: memberIds };
+      }
+    }
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
 

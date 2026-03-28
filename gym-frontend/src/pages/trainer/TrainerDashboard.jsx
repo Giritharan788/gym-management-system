@@ -188,8 +188,8 @@ function TrainerDashboard() {
           className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 hover:bg-emerald-100 transition-colors cursor-pointer"
         >
           <Clock size={24} className="text-emerald-600 mb-2" />
-          <p className="font-semibold text-emerald-900">Check Attendance</p>
-          <p className="text-xs text-emerald-700 mt-1">Mark member check-ins</p>
+          <p className="font-semibold text-emerald-900">View Attendance</p>
+          <p className="text-xs text-emerald-700 mt-1">View your members' attendance</p>
         </a>
 
         <a

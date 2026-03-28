@@ -56,12 +56,12 @@ router.post(
 /**
  * @route   PATCH /api/attendance/:id/check-out
  * @desc    Check out a member
- * @access  Private (Admin and Trainer only)
+ * @access  Private (Admin only)
  */
 router.patch(
   '/:id/check-out',
   authenticate,
-  authorize(['admin', 'trainer']),
+  authorize(['admin']),
   checkOutMember
 );
 
@@ -97,12 +97,12 @@ router.get(
 /**
  * @route   GET /api/attendance/current
  * @desc    Get members currently in the gym (not checked out yet)
- * @access  Private (Admin and Trainer)
+ * @access  Private (Admin only)
  */
 router.get(
   '/current',
   authenticate,
-  authorize(['admin', 'trainer']),
+  authorize(['admin']),
   getCurrentlyInGym
 );
 

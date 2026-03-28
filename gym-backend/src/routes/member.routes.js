@@ -13,7 +13,9 @@ const {
   getMemberById,
   updateMember,
   deleteMember,
-  getExpiringMemberships
+  getExpiringMemberships,
+  getMyProfile,
+  updateMyProfile
 } = require('../controllers/member.controller');
 
 // Import middleware
@@ -62,6 +64,33 @@ router.get(
   authenticate,
   authorize(['admin']),
   getExpiringMemberships
+);
+
+
+/**
+ * @route   GET /api/members/me
+ * @desc    Get logged-in member's own profile + stats
+ * @access  Private (Member role)
+ * NOTE: Must come BEFORE /:id route so Express doesn't match "me" as an ID
+ */
+router.get(
+  '/me',
+  authenticate,
+  authorize(['member']),
+  getMyProfile
+);
+
+
+/**
+ * @route   PATCH /api/members/me
+ * @desc    Update logged-in member's own profile
+ * @access  Private (Member role)
+ */
+router.patch(
+  '/me',
+  authenticate,
+  authorize(['member']),
+  updateMyProfile
 );
 
 

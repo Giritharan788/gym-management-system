@@ -4,12 +4,16 @@ import { useAuth } from '../../context/AuthContext'
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', role: ['admin'] },
   { path: '/trainer-dashboard', label: 'My Dashboard', role: ['trainer'] },
+  { path: '/member-dashboard', label: 'My Dashboard', role: ['member'] },
   { path: '/members', label: 'Members', role: ['admin', 'trainer'] },
   { path: '/trainers', label: 'Trainers', role: ['admin'] },
   { path: '/attendance', label: 'Attendance', role: ['admin', 'trainer'] },
   { path: '/kiosk', label: 'Check In/Out', role: ['admin'] },
   { path: '/progress', label: 'Progress', role: ['admin', 'trainer', 'member'] },
   { path: '/workout-plans', label: 'Workout Plans', role: ['admin', 'trainer', 'member'] },
+  { path: '/diet-plans', label: 'Diet Plans', role: ['admin', 'trainer', 'member'] },
+  { path: '/announcements', label: 'Announcements', role: ['admin'] },
+  { path: '/chat', label: 'Chat', role: ['admin', 'trainer', 'member'] },
 ]
 
 function Sidebar() {
