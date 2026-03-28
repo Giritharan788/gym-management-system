@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import MemberForm from "./MemberForm";
@@ -15,6 +16,7 @@ import { Search, Plus } from "lucide-react";
 
 function MembersPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const isAdmin = user?.role === "admin";
   const [members, setMembers] = useState([]);
   const [trainers, setTrainers] = useState([]);
@@ -144,6 +146,7 @@ function MembersPage() {
           "Status",
           "Expires",
           ...(isAdmin ? ["Trainer"] : []),
+          "View",
           ...(isAdmin ? ["Actions"] : []),
         ]}
       >
@@ -198,6 +201,15 @@ function MembersPage() {
                   </select>
                 </td>
               )}
+              <td className="px-6 py-4">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate(`/members/${member._id}`)}
+                >
+                  View Profile
+                </Button>
+              </td>
               {isAdmin && (
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-1">

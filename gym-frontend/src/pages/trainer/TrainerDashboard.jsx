@@ -30,7 +30,7 @@ function StatCard({ title, value, icon: Icon, iconBg, iconColor, borderColor, de
 function TrainerDashboard() {
   const { user } = useAuth()
   const [stats, setStats] = useState(null)
-  const [members, setMembers] = useState([])
+
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -67,14 +67,14 @@ function TrainerDashboard() {
       // Now fetch the trainer's members using the Trainer document ID
       const membersRes = await api.get(`/trainers/${currentTrainer._id}/members`)
       const trainerMembers = membersRes.data.data.members || []
-      setMembers(trainerMembers)
 
       // Get today's attendance
       const attendanceRes = await api.get('/attendance/today')
       const todayData = attendanceRes.data.data || {}
 
       // Calculate stats for trainer's members
-      const stats = calculateStats(trainerMembers, todayData)
+      // Pass currentTrainer so we can use its maxMembers for capacity calculation
+      const stats = calculateStats(trainerMembers, todayData, currentTrainer)
       setStats(stats)
     } catch (err) {
       console.error('Error fetching dashboard data:', err)
@@ -84,7 +84,7 @@ function TrainerDashboard() {
     }
   }
 
-  const calculateStats = (trainerMembers, todayData) => {
+  const calculateStats = (trainerMembers, todayData, currentTrainer) => {
     const totalMembers = trainerMembers.length
 
     // Count members checked in today (from trainer's members)
@@ -101,11 +101,16 @@ function TrainerDashboard() {
       return expireDate >= now && expireDate <= nextWeek
     }).length
 
+    // Capacity = how many of the trainer's max slots are filled
+    const maxMembers = currentTrainer.maxMembers || 20
+    const capacityUsage = maxMembers > 0 ? Math.round((totalMembers / maxMembers) * 100) : 0
+
     return {
       totalMembers,
       checkedInToday,
       expiringMembers,
-      activeCapacity: totalMembers > 0 ? Math.round((checkedInToday / totalMembers) * 100) : 0,
+      capacityUsage,
+      maxMembers,
     }
   }
 
@@ -156,71 +161,16 @@ function TrainerDashboard() {
         />
         <StatCard
           title="Capacity Usage"
-          value={`${stats?.activeCapacity ?? 0}%`}
+          value={`${stats?.capacityUsage ?? 0}%`}
           icon={Activity}
           iconBg="bg-sky-100"
           iconColor="text-sky-600"
           borderColor="border-sky-500"
-          description="Members active today"
+          description={`${stats?.totalMembers ?? 0} of ${stats?.maxMembers ?? 0} slots filled`}
         />
       </div>
 
-      {/* My Members Section */}
-      <div className="bg-white rounded-xl border border-zinc-200 p-6">
-        <div className="mb-6">
-          <h2 className="text-xl font-black text-zinc-900 tracking-tight">My Members</h2>
-          <p className="text-sm font-medium text-zinc-500 mt-0.5">Quick overview of your assigned members</p>
-        </div>
 
-        {members.length === 0 ? (
-          <div className="text-center py-12">
-            <Users size={32} className="mx-auto text-zinc-300 mb-2" />
-            <p className="text-zinc-500 font-medium">No members assigned yet</p>
-            <p className="text-zinc-400 text-sm">Your members will appear here once assigned</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {members.slice(0, 5).map((member) => (
-              <div
-                key={member._id}
-                className="flex items-center justify-between p-4 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors"
-              >
-                <div>
-                  <p className="font-semibold text-zinc-900">{member.userId?.name}</p>
-                  <p className="text-xs text-zinc-500">{member.userId?.email}</p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <p className="text-xs font-bold text-zinc-700">
-                      {member.membershipStatus === 'active' ? (
-                        <span className="inline-block px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-medium">
-                          Active
-                        </span>
-                      ) : member.membershipStatus === 'expired' ? (
-                        <span className="inline-block px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-medium">
-                          Expired
-                        </span>
-                      ) : (
-                        <span className="inline-block px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
-                          Paused
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-zinc-500 mt-1">
-                      Expires: {new Date(member.subscriptionEnd).toLocaleDateString('en-GB')}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-            {members.length > 5 && (
-              <div className="text-center py-4 text-zinc-500 text-sm">
-                +{members.length - 5} more members (visit Members page to see all)
-              </div>
-            )}
-          </div>
-        )}
-      </div>
 
       {/* Quick Actions */}
       <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">

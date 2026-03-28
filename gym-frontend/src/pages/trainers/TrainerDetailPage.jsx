@@ -37,7 +37,10 @@ function TrainerDetailPage() {
   if (!trainer) return null
 
   const employmentVariant = (e) => e === 'full-time' ? 'info' : e === 'part-time' ? 'warning' : 'default'
-  const capacityPercent = Math.round((trainer.currentMembers / trainer.maxMembers) * 100)
+  // Calculate capacity: use members.length (actual fetched members) divided by maxMembers
+  // Ensure maxMembers is valid and non-zero to avoid division by zero
+  const maxCapacity = trainer.maxMembers && trainer.maxMembers > 0 ? trainer.maxMembers : 1
+  const capacityPercent = Math.round((members.length / maxCapacity) * 100)
 
   return (
     <div>
@@ -75,7 +78,7 @@ function TrainerDetailPage() {
               <Users size={12} /> Member Capacity
             </p>
             <div className="flex items-end gap-2 mb-3">
-              <span className="text-3xl font-black text-zinc-900">{trainer.currentMembers}</span>
+              <span className="text-3xl font-black text-zinc-900">{members.length}</span>
               <span className="text-zinc-400 font-medium mb-1">/ {trainer.maxMembers}</span>
             </div>
             {/* Progress bar */}

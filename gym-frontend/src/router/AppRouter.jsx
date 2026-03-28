@@ -5,6 +5,7 @@ import DashboardLayout from '../components/layout/DashboardLayout'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import TrainerDashboard from '../pages/trainer/TrainerDashboard'
 import MembersPage from '../pages/members/MembersPage'
+import MemberDetailPage from '../pages/members/MemberDetailPage'
 import TrainersPage from '../pages/trainers/TrainersPage'
 import TrainerDetailPage from '../pages/trainers/TrainerDetailPage'
 import AttendancePage from '../pages/attendance/AttendancePage'
@@ -57,6 +58,7 @@ function AppRouter() {
           <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['admin']}><DashboardPage /></ProtectedRoute>} />
           <Route path="/trainer-dashboard" element={<ProtectedRoute allowedRoles={['trainer']}><TrainerDashboard /></ProtectedRoute>} />
           <Route path="/members" element={<ProtectedRoute allowedRoles={['admin','trainer']}><MembersPage /></ProtectedRoute>} />
+          <Route path="/members/:id" element={<ProtectedRoute allowedRoles={['admin','trainer']}><MemberDetailPage /></ProtectedRoute>} />
           <Route path="/trainers" element={<ProtectedRoute allowedRoles={['admin']}><TrainersPage /></ProtectedRoute>} />
           <Route path="/trainers/:id" element={<ProtectedRoute allowedRoles={['admin']}><TrainerDetailPage /></ProtectedRoute>} />
           <Route path="/attendance" element={<ProtectedRoute allowedRoles={['admin','trainer']}><AttendancePage /></ProtectedRoute>} />
