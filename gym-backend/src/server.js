@@ -14,7 +14,7 @@ const workoutRoutes = require('./routes/workout.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
 const dietplanRoutes = require('./routes/dietplan.routes');
 const announcementRoutes = require('./routes/announcement.routes');
-const messageRoutes = require('./routes/message.routes');
+
 const errorHandler = require('./middleware/errorHandler')
 
 const app = express();
@@ -91,7 +91,7 @@ app.use('/api/progress',      apiLimiter,   progressRoutes)
 app.use('/api/workout-plans', apiLimiter,   workoutRoutes)
 app.use('/api/diet-plans',    apiLimiter,   dietplanRoutes)
 app.use('/api/announcements', apiLimiter,   announcementRoutes)
-app.use('/api/messages',      apiLimiter,   messageRoutes)
+
 
 app.use((req, res, next) => {
   res.status(404).json({

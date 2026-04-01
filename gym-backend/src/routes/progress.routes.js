@@ -15,7 +15,8 @@ const {
   getMyProgress,
   getProgressAnalytics,
   updateProgressLog,
-  deleteProgressLog
+  deleteProgressLog,
+  addTrainerComment
 } = require('../controllers/progress.controller');
 
 // Import middleware
@@ -179,6 +180,19 @@ router.get(
  * }
  * @notes   - Members can only update their own self-logged entries
  */
+/**
+ * @route   PATCH /api/progress/:id/comment
+ * @desc    Trainer adds a comment on a progress log
+ * @access  Private (Trainer only)
+ */
+router.patch(
+  '/:id/comment',
+  authenticate,
+  authorize(['trainer']),
+  addTrainerComment
+);
+
+
 router.patch(
   '/:id',
   authenticate,

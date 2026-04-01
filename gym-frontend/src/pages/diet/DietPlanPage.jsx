@@ -13,6 +13,11 @@ const MEAL_LABELS = {
   dinner: '🌙 Dinner'
 }
 
+const DIET_TYPE_BADGE = {
+  veg: { label: '🥬 Vegetarian', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  nonveg: { label: '🍗 Non-Vegetarian', className: 'bg-red-50 text-red-700 border-red-200' }
+}
+
 function DietPlanPage() {
   const [plans, setPlans] = useState([])
   const [members, setMembers] = useState([])
@@ -35,7 +40,8 @@ function DietPlanPage() {
       if (role === 'member') {
         try {
           const res = await api.get('/diet-plans/my-plan')
-          setPlans(res.data.data.plan ? [res.data.data.plan] : [])
+          // Now returns { plans: [...] } — an array of active plans
+          setPlans(res.data.data.plans || [])
         } catch (err) {
           if (err.response?.status === 404) setPlans([])
           else setError('Failed to load diet plan')
@@ -52,7 +58,8 @@ function DietPlanPage() {
 
   const fetchMembers = async () => {
     try {
-      const res = await api.get('/members')
+      // Load all members for the dropdown filter
+      const res = await api.get('/members', { params: { limit: 200 } })
       setMembers(res.data.data.members)
     } catch { /* ignore */ }
   }
@@ -83,7 +90,7 @@ function DietPlanPage() {
       )}
 
       <PageHeader
-        title={role === 'member' ? 'My Diet Plan' : 'Diet Plans'}
+        title={role === 'member' ? 'My Diet Plans' : 'Diet Plans'}
         count={role !== 'member' ? plans.length : undefined}
         action={
           role === 'trainer' && (
@@ -124,6 +131,7 @@ function DietPlanPage() {
         <div className="space-y-5">
           {plans.map(plan => {
             const isExpanded = expandedPlanId === plan._id
+            const dietBadge = DIET_TYPE_BADGE[plan.dietType] || DIET_TYPE_BADGE.veg
             return (
               <Card key={plan._id} className="overflow-hidden">
                 {/* Plan header */}
@@ -132,7 +140,12 @@ function DietPlanPage() {
                   onClick={() => setExpandedPlanId(isExpanded ? null : plan._id)}
                 >
                   <div>
-                    <h3 className="font-bold text-zinc-900">{plan.planName}</h3>
+                    <div className="flex items-center gap-2.5">
+                      <h3 className="font-bold text-zinc-900">{plan.planName}</h3>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${dietBadge.className}`}>
+                        {dietBadge.label}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-3 mt-1">
                       {role !== 'member' && (
                         <span className="text-xs text-zinc-500 font-medium">

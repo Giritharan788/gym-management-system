@@ -12,7 +12,10 @@ import {
   ConfirmModal,
   LoadingState,
 } from "../../components/ui";
+import Pagination from "../../components/ui/Pagination";
 import { Search, Plus } from "lucide-react";
+
+const ITEMS_PER_PAGE = 15;
 
 function MembersPage() {
   const { user } = useAuth();
@@ -27,16 +30,28 @@ function MembersPage() {
   const [editMember, setEditMember] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState({ totalPages: 1, totalMembers: 0 });
+
   useEffect(() => {
     fetchMembers();
     fetchTrainers();
-  }, []);
+  }, [currentPage]);
+
+  // Reset to page 1 when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
 
   const fetchMembers = async (showLoader = true) => {
     try {
       if (showLoader) setLoading(true);
-      const res = await api.get("/members");
+      const res = await api.get("/members", {
+        params: { page: currentPage, limit: ITEMS_PER_PAGE }
+      });
       setMembers(res.data.data.members);
+      setPagination(res.data.data.pagination);
     } catch {
       setError("Failed to load members");
     } finally {
@@ -74,6 +89,12 @@ function MembersPage() {
     }
   };
 
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Client-side search filtering on current page data
   const filtered = members.filter(
     (m) =>
       m.userId?.name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -113,7 +134,7 @@ function MembersPage() {
 
       <PageHeader
         title="Members"
-        count={filtered.length}
+        count={pagination.totalMembers}
         action={
           isAdmin ? (
             <Button onClick={() => setShowForm(true)}>
@@ -237,6 +258,15 @@ function MembersPage() {
           ))
         )}
       </Table>
+
+      {/* Pagination Controls */}
+      <Pagination
+        currentPage={currentPage}
+        totalPages={pagination.totalPages}
+        totalItems={pagination.totalMembers}
+        itemsPerPage={ITEMS_PER_PAGE}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 }

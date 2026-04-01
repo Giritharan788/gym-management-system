@@ -14,8 +14,9 @@ import KioskPage from '../pages/kiosk/KioskPage'
 import ProgressPage from '../pages/progress/ProgressPage'
 import WorkoutPage from '../pages/workout/WorkoutPage'
 import DietPlanPage from '../pages/diet/DietPlanPage'
-import ChatPage from '../pages/chat/ChatPage'
+
 import AnnouncementManager from '../pages/announcements/AnnouncementManager'
+import MemberAnnouncements from '../pages/member/MemberAnnouncements'
 
 const getDefaultRouteForRole = (role) => {
   if (role === 'admin') return '/dashboard'
@@ -70,14 +71,20 @@ function AppRouter() {
           <Route path="/progress" element={<ProtectedRoute allowedRoles={['admin','trainer','member']}><ProgressPage /></ProtectedRoute>} />
           <Route path="/workout-plans" element={<WorkoutPage />} />
           <Route path="/diet-plans" element={<DietPlanPage />} />
-          
-          {/* Chat & Comms */}
-          <Route path="/chat" element={<ChatPage />} />
+
           <Route
             path="/announcements"
             element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <AnnouncementManager />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/member-announcements"
+            element={
+              <ProtectedRoute allowedRoles={['member']}>
+                <MemberAnnouncements />
               </ProtectedRoute>
             }
           />

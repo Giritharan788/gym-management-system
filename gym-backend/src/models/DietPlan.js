@@ -27,6 +27,13 @@ const dietPlanSchema = new mongoose.Schema(
       index: true
     },
 
+    dietType: {
+      type: String,
+      enum: ['veg', 'nonveg'],
+      required: [true, 'Diet type is required (veg or nonveg)'],
+      index: true
+    },
+
     planName: {
       type: String,
       required: [true, 'Plan name is required'],
@@ -86,7 +93,7 @@ dietPlanSchema.index({ orgId: 1, trainerId: 1, isActive: 1 });
 
 // Statics
 dietPlanSchema.statics.findActivePlanByMember = function(memberId) {
-  return this.findOne({ memberId, isActive: true })
+  return this.find({ memberId, isActive: true })
     .populate('memberId', 'userId')
     .populate({
       path: 'memberId',

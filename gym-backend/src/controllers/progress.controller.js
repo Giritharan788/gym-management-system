@@ -40,10 +40,10 @@ const createProgressLog = async (req, res) => {
     }
 
     // 2. Find member
-    const member = await Member.findOne({ 
-      _id: memberId, 
-      orgId, 
-      isActive: true 
+    const member = await Member.findOne({
+      _id: memberId,
+      orgId,
+      isActive: true
     });
 
     if (!member) {
@@ -143,9 +143,14 @@ const getAllProgressLogs = async (req, res) => {
       query.memberId = memberId;
     }
 
-    // If trainer role, only show logs they recorded
     if (userRole === 'trainer') {
-      query.trainerId = userId;
+      const assignedMembers = await Member.find({
+        assignedTrainerId: userId,
+        orgId,
+        isActive: true
+      }).select('_id')
+
+      query.memberId = { $in: assignedMembers.map(m => m._id) }
     }
 
     // Filter by date range
@@ -309,7 +314,7 @@ const getMemberProgress = async (req, res) => {
     if (logs.length >= 2) {
       const currentLog = logs[0];
       const previousLog = logs[1];
-      
+
       differences = {
         weight: currentLog.getWeightDifference(previousLog),
         measurements: currentLog.getMeasurementDifferences(previousLog)
@@ -629,6 +634,77 @@ const deleteProgressLog = async (req, res) => {
 
 
 // ============================================
+// ADD TRAINER COMMENT ON PROGRESS LOG
+// ============================================
+
+/**
+ * Add or update a trainer comment on a progress log
+ * @route PATCH /api/progress/:id/comment
+ * @access Private (Trainer only)
+ */
+const addTrainerComment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const orgId = req.user.orgId;
+    const userId = req.user.userId;
+    const { trainerNotes } = req.body;
+
+    if (!trainerNotes || trainerNotes.trim() === '') {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Comment text is required'
+      });
+    }
+
+    // 1. Find the progress log
+    const log = await ProgressLog.findOne({ _id: id, orgId });
+    if (!log) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'Progress log not found'
+      });
+    }
+
+    // 2. Verify the trainer is assigned to this member
+    const member = await Member.findById(log.memberId);
+    if (!member || !member.assignedTrainerId || member.assignedTrainerId.toString() !== userId) {
+      return res.status(403).json({
+        status: 'error',
+        message: 'You can only comment on progress logs of your assigned members'
+      });
+    }
+
+    // 3. Update the trainerNotes
+    log.trainerNotes = trainerNotes.trim();
+    await log.save();
+
+    // 4. Populate and return
+    const updatedLog = await ProgressLog.findById(log._id)
+      .populate('memberId', 'userId')
+      .populate({
+        path: 'memberId',
+        populate: { path: 'userId', select: 'name email' }
+      })
+      .populate('trainerId', 'name');
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Comment added successfully',
+      data: { log: updatedLog }
+    });
+
+  } catch (error) {
+    console.error('Add trainer comment error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to add comment',
+      error: error.message
+    });
+  }
+};
+
+
+// ============================================
 // EXPORT CONTROLLER FUNCTIONS
 // ============================================
 
@@ -640,5 +716,6 @@ module.exports = {
   getMyProgress,
   getProgressAnalytics,
   updateProgressLog,
-  deleteProgressLog
+  deleteProgressLog,
+  addTrainerComment
 };

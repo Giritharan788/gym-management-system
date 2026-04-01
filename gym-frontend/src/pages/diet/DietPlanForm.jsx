@@ -26,6 +26,7 @@ const NONVEG_TEMPLATE = [
 function DietPlanForm({ onClose, onSuccess, editData, members }) {
   const [planName, setPlanName] = useState('')
   const [memberId, setMemberId] = useState('')
+  const [dietType, setDietType] = useState('')
   const [generalNotes, setGeneralNotes] = useState('')
   const [days, setDays] = useState(
     Array.from({ length: 7 }, (_, i) => ({
@@ -42,13 +43,15 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
     if (editData) {
       setPlanName(editData.planName || '')
       setMemberId(editData.memberId?._id || '')
+      setDietType(editData.dietType || '')
       setGeneralNotes(editData.generalNotes || '')
       if (editData.days) setDays(editData.days)
     }
   }, [editData])
 
-  const loadTemplate = (template) => {
+  const loadTemplate = (template, type) => {
     setDays(template.map(t => ({ ...t })))
+    setDietType(type)
   }
 
   const updateMeal = (dayIndex, mealKey, value) => {
@@ -65,7 +68,7 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
     setLoading(true)
     setError('')
     try {
-      const payload = { memberId, planName, days, generalNotes }
+      const payload = { memberId, planName, dietType, days, generalNotes }
       if (editData) {
         await api.patch(`/diet-plans/${editData._id}`, payload)
       } else {
@@ -95,14 +98,21 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
           <Input label="Plan Name" value={planName} onChange={e => setPlanName(e.target.value)} required placeholder="e.g. Weight Loss Diet" />
         </div>
 
+        {/* Diet Type Selector */}
+        <Select label="Diet Type" name="dietType" value={dietType} onChange={e => setDietType(e.target.value)} required>
+          <option value="">Select diet type</option>
+          <option value="veg">🥬 Vegetarian</option>
+          <option value="nonveg">🍗 Non-Vegetarian</option>
+        </Select>
+
         {/* Template Buttons */}
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-zinc-500 uppercase">Load Template:</span>
-          <button type="button" onClick={() => loadTemplate(VEG_TEMPLATE)}
+          <button type="button" onClick={() => loadTemplate(VEG_TEMPLATE, 'veg')}
             className="text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-all">
             🥬 Vegetarian
           </button>
-          <button type="button" onClick={() => loadTemplate(NONVEG_TEMPLATE)}
+          <button type="button" onClick={() => loadTemplate(NONVEG_TEMPLATE, 'nonveg')}
             className="text-xs font-semibold px-3 py-1.5 rounded-full border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition-all">
             🍗 Non-Vegetarian
           </button>

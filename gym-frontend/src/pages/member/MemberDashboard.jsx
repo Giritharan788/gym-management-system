@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import api from '../../api/axios'
 import ProfileEditForm from './ProfileEditForm'
-import AnnouncementFeed from '../../components/AnnouncementFeed'
+
 import { Card, Badge, Button, LoadingState, PageHeader } from '../../components/ui'
 import {
   User, Calendar, Clock, Activity, TrendingUp,
@@ -150,10 +150,8 @@ function MemberDashboard() {
     <div>
       <PageHeader title={`Welcome, ${memberName.split(' ')[0]}`} />
 
-      {/* ── Announcements ──────────────────────────────────────────────── */}
-      <AnnouncementFeed />
 
-      {/* ── Membership Status Banner ──────────────────────────────────── */}
+
       {membershipStatus !== 'active' && (
         <div className={`mb-6 px-5 py-4 rounded-xl border ${
           membershipStatus === 'expired'

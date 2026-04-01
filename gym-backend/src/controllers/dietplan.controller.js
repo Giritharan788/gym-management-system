@@ -8,12 +8,16 @@ const Member = require('../models/Member');
 // CREATE
 const createDietPlan = async (req, res) => {
   try {
-    const { memberId, planName, days, generalNotes } = req.body;
+    const { memberId, planName, dietType, days, generalNotes } = req.body;
     const orgId = req.user.orgId;
     const trainerId = req.user.userId;
 
-    if (!memberId || !planName || !days || days.length === 0) {
-      return res.status(400).json({ status: 'error', message: 'Required: memberId, planName, days' });
+    if (!memberId || !planName || !dietType || !days || days.length === 0) {
+      return res.status(400).json({ status: 'error', message: 'Required: memberId, planName, dietType, days' });
+    }
+
+    if (!['veg', 'nonveg'].includes(dietType)) {
+      return res.status(400).json({ status: 'error', message: 'dietType must be veg or nonveg' });
     }
 
     const member = await Member.findOne({ _id: memberId, orgId, isActive: true });
@@ -24,13 +28,13 @@ const createDietPlan = async (req, res) => {
     }
 
     const plan = await DietPlan.create({
-      memberId, trainerId, orgId, planName, days,
+      memberId, trainerId, orgId, planName, dietType, days,
       generalNotes: generalNotes || '', isActive: true
     });
 
-    // Deactivate previous active plans
+    // Deactivate previous active plans of the SAME dietType only
     await DietPlan.updateMany(
-      { memberId, _id: { $ne: plan._id }, isActive: true },
+      { memberId, dietType, _id: { $ne: plan._id }, isActive: true },
       { isActive: false }
     );
 
@@ -70,7 +74,7 @@ const getAllDietPlans = async (req, res) => {
   }
 };
 
-// GET MY PLAN (Member)
+// GET MY PLANS (Member — returns both veg and nonveg)
 const getMyDietPlan = async (req, res) => {
   try {
     const userId = req.user.userId;
@@ -79,10 +83,12 @@ const getMyDietPlan = async (req, res) => {
     const member = await Member.findOne({ userId, orgId, isActive: true });
     if (!member) return res.status(404).json({ status: 'error', message: 'Member profile not found' });
 
-    const plan = await DietPlan.findActivePlanByMember(member._id);
-    if (!plan) return res.status(404).json({ status: 'error', message: 'No active diet plan assigned to you yet' });
+    const plans = await DietPlan.findActivePlanByMember(member._id);
+    if (!plans || plans.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'No active diet plan assigned to you yet' });
+    }
 
-    res.status(200).json({ status: 'success', data: { plan } });
+    res.status(200).json({ status: 'success', data: { plans } });
   } catch (error) {
     console.error('Get my diet plan error:', error);
     res.status(500).json({ status: 'error', message: 'Failed to retrieve diet plan', error: error.message });

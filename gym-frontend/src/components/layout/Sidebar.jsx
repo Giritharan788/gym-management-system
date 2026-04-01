@@ -13,7 +13,7 @@ const navItems = [
   { path: '/workout-plans', label: 'Workout Plans', role: ['admin', 'trainer', 'member'] },
   { path: '/diet-plans', label: 'Diet Plans', role: ['admin', 'trainer', 'member'] },
   { path: '/announcements', label: 'Announcements', role: ['admin'] },
-  { path: '/chat', label: 'Chat', role: ['admin', 'trainer', 'member'] },
+  { path: '/member-announcements', label: 'Announcements', role: ['member'] },
 ]
 
 function Sidebar() {
