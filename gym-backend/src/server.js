@@ -14,6 +14,7 @@ const workoutRoutes = require('./routes/workout.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
 const dietplanRoutes = require('./routes/dietplan.routes');
 const announcementRoutes = require('./routes/announcement.routes');
+const organizationRoutes = require('./routes/organization.routes');
 
 const errorHandler = require('./middleware/errorHandler')
 
@@ -91,6 +92,7 @@ app.use('/api/progress',      apiLimiter,   progressRoutes)
 app.use('/api/workout-plans', apiLimiter,   workoutRoutes)
 app.use('/api/diet-plans',    apiLimiter,   dietplanRoutes)
 app.use('/api/announcements', apiLimiter,   announcementRoutes)
+app.use('/api/organizations', apiLimiter,   organizationRoutes)
 
 
 app.use((req, res, next) => {

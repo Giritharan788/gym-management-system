@@ -1,0 +1,159 @@
+# Multi-Tenant SaaS Upgrade — Complete Implementation Plan
+
+## Current State Analysis
+
+The codebase is **already ~80% multi-tenant** from a previous upgrade effort:
+- ✅ `Organization` model exists with `gymName`, `email`, `phone`, `address`, `settings`
+- ✅ `orgId` FK already present on: `User`, `Member`, `Trainer`, `Attendance`, `DietPlan`, `WorkoutPlan`, `ProgressLog`, `Announcement`
+- ✅ Compound indexes with `orgId` already created on all models
+- ✅ JWT payload already includes `orgId` (`tokenUtils.js`)
+- ✅ Auth middleware already extracts `orgId` from JWT into `req.user.orgId`
+- ✅ All controllers already read `orgId` from `req.user.orgId` (not from body)
+- ✅ `checkTenant` middleware exists (but not applied to routes)
+- ✅ Login already requires `orgId` in the request body
+
+**What's missing** (the gaps this plan fills):
+
+| Gap | Description |
+|-----|-------------|
+| **1. Slug field** | Organization needs a `slug` for human-readable URLs/login instead of raw MongoDB ObjectId |
+| **2. Onboarding endpoint** | No `POST /api/organizations` to create org + first admin atomically |
+| **3. Slug-based login** | Login currently requires raw `orgId` (ObjectId) — users need to log in by slug |
+| **4. Org Settings endpoint** | No API to update org name/slug after creation |
+| **5. Frontend Signup Page** | No "Register Your Gym" flow exists |
+| **6. Frontend Login update** | Login page asks for "Organization ID" — should accept slug |
+| **7. Admin Org Settings UI** | No settings page in admin dashboard |
+| **8. CASCADE configuration** | Mongoose pre-remove middleware for cascading deletes not configured |
+
+---
+
+## Proposed Changes
+
+### Phase 1: Database Schema Updates
+
+#### [MODIFY] [Organization.js](file:///c:/ResumeProjects/gym-management-system/gym-backend/src/models/Organization.js)
+
+Add the following to the Organization schema:
+- `slug` field: `{ type: String, unique: true, required: true, lowercase: true, trim: true }` with regex validation (`/^[a-z0-9-]+$/`) — no spaces, no special chars
+- Unique index on `slug`
+- Pre-remove middleware for CASCADE DELETE: when an Organization is deleted, cascade-delete all `User`, `Member`, `Trainer`, `Attendance`, `DietPlan`, `WorkoutPlan`, `ProgressLog`, `Announcement` documents with matching `orgId`
+
+---
+
+### Phase 2: Backend API Updates
+
+#### [MODIFY] [auth.controller.js](file:///c:/ResumeProjects/gym-management-system/gym-backend/src/controllers/auth.controller.js)
+
+- **Login**: Accept either `slug` OR `orgId`. If `slug` is provided, resolve it to `orgId` by looking up the Organization. This makes the login backwards-compatible while supporting the new human-readable slug.
+- **Register**: Same slug resolution logic.
+- **Add `createOrganization`** onboarding function: Creates Organization + hashed admin User in a single Mongoose session (transaction). Returns the new org details + admin access token.
+- **Add `getOrganizationSettings`**: Returns the org details for the logged-in admin.
+- **Add `updateOrganizationSettings`**: Admin can update `gymName` and `slug` (with uniqueness check).
+- **Add `checkSlugAvailability`**: Public endpoint to check if a slug is taken (for real-time validation).
+
+#### [NEW] [organization.controller.js](file:///c:/ResumeProjects/gym-management-system/gym-backend/src/controllers/organization.controller.js)
+
+New controller for organization-specific operations:
+- `createOrganization` — public onboarding endpoint
+- `getOrganizationSettings` — admin-only, returns org details
+- `updateOrganizationSettings` — admin-only, updates name/slug
+- `checkSlugAvailability` — public, checks if slug is available
+
+#### [NEW] [organization.routes.js](file:///c:/ResumeProjects/gym-management-system/gym-backend/src/routes/organization.routes.js)
+
+Routes:
+- `POST /api/organizations` — public (creates org + admin)
+- `GET /api/organizations/check-slug/:slug` — public (slug availability)
+- `GET /api/organizations/settings` — private (admin only)
+- `PATCH /api/organizations/settings` — private (admin only)
+
+#### [MODIFY] [server.js](file:///c:/ResumeProjects/gym-management-system/gym-backend/src/server.js)
+
+- Register the new `organization.routes.js`
+
+#### [MODIFY] [auth.controller.js](file:///c:/ResumeProjects/gym-management-system/gym-backend/src/controllers/auth.controller.js)
+
+- Update `login` to accept `slug` and resolve to `orgId`
+- Update `register` to accept `slug` and resolve to `orgId`
+
+---
+
+### Phase 3: Frontend — Organization Signup Page
+
+#### [NEW] [OrganizationSignup.jsx](file:///c:/ResumeProjects/gym-management-system/gym-frontend/src/pages/OrganizationSignup.jsx)
+
+Multi-step signup form with premium glassmorphism design:
+- **Step 1**: Gym Details (Name, Slug with live availability check, validation)  
+- **Step 2**: Admin Account (Name, Email, Password, Confirm Password)
+- **Step 3**: Review & Submit
+- Features: Client-side validation, loading states, toast notifications, micro-animations
+- On success: Redirect to login with success message
+
+#### [MODIFY] [Login.jsx](file:///c:/ResumeProjects/gym-management-system/gym-frontend/src/pages/Login.jsx)
+
+- Change "Organization ID" label to "Gym ID" / "Organization Slug"
+- Add placeholder text explaining the slug format
+- Add a "Register Your Gym →" link in the top-right corner linking to `/register-gym`
+
+#### [MODIFY] [AppRouter.jsx](file:///c:/ResumeProjects/gym-management-system/gym-frontend/src/router/AppRouter.jsx)
+
+- Add route `/register-gym` → `OrganizationSignup`
+- Add route `/org-settings` → `OrganizationSettings` (admin only, inside DashboardLayout)
+
+---
+
+### Phase 4: Frontend — Admin Organization Settings
+
+#### [NEW] [OrganizationSettings.jsx](file:///c:/ResumeProjects/gym-management-system/gym-frontend/src/pages/dashboard/OrganizationSettings.jsx)
+
+Settings page accessible from admin dashboard:
+- Display current gym name & slug
+- Editable form for name and slug
+- Warning modal when changing slug ("⚠️ Changing your slug will affect how your staff logs in")
+- Live slug availability check
+
+#### [MODIFY] [Sidebar.jsx](file:///c:/ResumeProjects/gym-management-system/gym-frontend/src/components/layout/Sidebar.jsx)
+
+- Add "Organization" nav item for admin role linking to `/org-settings`
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Login Flow Change**: The login will now accept a human-readable `slug` (e.g., `iron-fitness`) instead of a raw MongoDB ObjectId. This is a breaking change for any existing users who have been logging in with the ObjectId. If you have existing data, you'll need to run a one-time migration to assign slugs to existing organizations.
+
+> [!WARNING]
+> **Mongoose Transactions**: The onboarding endpoint uses Mongoose sessions/transactions. This requires your MongoDB instance to be running as a **replica set** (even in development). If you're running a standalone MongoDB, the transaction will fail. We can implement it without transactions (sequential creates with rollback on error) as a fallback. **Which approach do you prefer?**
+
+> [!IMPORTANT]
+> **Cascade Deletes**: We'll add a Mongoose `pre('deleteOne')` middleware on Organization that deletes all child documents. This is a "hard delete" of ALL gym data. This is irreversible. Confirm this is acceptable.
+
+---
+
+## Open Questions
+
+1. **Transactions vs Sequential**: Does your MongoDB support replica sets? If not, should we use sequential creates with manual rollback instead of true transactions?
+2. **Slug Auto-generation**: Should we auto-generate the slug from the gym name (e.g., "Iron Fitness" → `iron-fitness`), or let the user fully control it?
+3. **Existing Data**: Do you have existing organizations in the database that need slugs assigned?
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- Start the backend server and verify no startup errors  
+- Start the frontend dev server and verify no build errors
+- Test the new API endpoints via curl/browser:
+  - `POST /api/organizations` — create new org + admin
+  - `GET /api/organizations/check-slug/test-gym` — check slug availability
+  - `POST /api/auth/login` with slug instead of orgId
+  - `GET /api/organizations/settings` — get org settings
+  - `PATCH /api/organizations/settings` — update org settings
+
+### Manual Verification (Browser)
+- Navigate to login page → verify "Register Your Gym" link is visible
+- Click through the full registration flow
+- Log in to the new gym using the slug
+- Navigate to Organization Settings and update the slug
+- Verify slug change warning modal appears

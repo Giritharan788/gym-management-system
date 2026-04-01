@@ -133,6 +133,7 @@ async function seed() {
     console.log('🏢 Creating organization...');
     const org = await Organization.create({
       gymName: 'Iron Fitness Gym',
+      slug: 'iron-fitness-gym',
       ownerName: 'Rajesh Kumar',
       email: 'admin@ironfitness.com',
       phone: '+91 98765 43210',
@@ -434,6 +435,7 @@ async function seed() {
     console.log('='.repeat(70));
     console.log('  📋 ALL USER CREDENTIALS');
     console.log('  Password for ALL accounts: ' + PASSWORD);
+    console.log('  Gym Slug (login ID): ' + org.slug);
     console.log('  Organization ID: ' + org._id);
     console.log('='.repeat(70));
     console.log('');

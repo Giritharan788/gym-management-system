@@ -26,6 +26,22 @@ const organizationSchema = new mongoose.Schema(
       maxlength: [100, 'Gym name cannot exceed 100 characters']
     },
 
+    // Human-readable slug for login & URLs
+    // Auto-generated from gymName but editable by admin
+    slug: {
+      type: String,
+      required: [true, 'Slug is required'],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      minlength: [3, 'Slug must be at least 3 characters long'],
+      maxlength: [60, 'Slug cannot exceed 60 characters'],
+      match: [
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+        'Slug can only contain lowercase letters, numbers, and hyphens (no leading/trailing hyphens)'
+      ]
+    },
+
     ownerName: {
       type: String,
       required: [true, 'Owner name is required'],
@@ -71,7 +87,7 @@ const organizationSchema = new mongoose.Schema(
       country: {
         type: String,
         required: [true, 'Country is required'],
-        default: 'USA'
+        default: 'India'
       }
     },
 
@@ -140,10 +156,78 @@ const organizationSchema = new mongoose.Schema(
 // INDEXES
 // ============================================
 
+// Note: slug and email already have unique indexes via schema definition
+
+
+// ============================================
+// SLUG GENERATION HELPER
+// ============================================
+
 /**
- * Additional indexes for performance
- * Note: email already has unique index via schema definition
+ * Converts a string to a URL-safe slug
+ * e.g. "Iron Fitness Gym" → "iron-fitness-gym"
+ * @param {String} str - Input string
+ * @returns {String} - URL-safe slug
  */
+function generateSlug(str) {
+  return str
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')   // Remove special characters
+    .replace(/\s+/g, '-')            // Replace spaces with hyphens
+    .replace(/-+/g, '-')             // Collapse multiple hyphens
+    .replace(/^-|-$/g, '');           // Remove leading/trailing hyphens
+}
+
+
+// ============================================
+// MIDDLEWARE (Hooks)
+// ============================================
+
+/**
+ * Pre-validate Hook: Auto-generate slug from gymName if not provided
+ */
+organizationSchema.pre('validate', function(next) {
+  if (!this.slug && this.gymName) {
+    this.slug = generateSlug(this.gymName);
+  }
+  next();
+});
+
+/**
+ * Pre-deleteOne Hook: CASCADE DELETE
+ * When an Organization is deleted, remove ALL child documents
+ * This prevents orphaned data across tenants
+ */
+organizationSchema.pre('deleteOne', { document: true, query: false }, async function(next) {
+  const orgId = this._id;
+  
+  // Lazy-require to avoid circular dependency issues
+  const User         = require('./User');
+  const Member       = require('./Member');
+  const Trainer      = require('./Trainer');
+  const Attendance   = require('./Attendance');
+  const DietPlan     = require('./DietPlan');
+  const WorkoutPlan  = require('./WorkoutPlan');
+  const ProgressLog  = require('./ProgressLog');
+  const Announcement = require('./Announcement');
+
+  console.log(`🗑️  Cascading delete for Organization ${orgId}...`);
+  
+  await Promise.all([
+    User.deleteMany({ orgId }),
+    Member.deleteMany({ orgId }),
+    Trainer.deleteMany({ orgId }),
+    Attendance.deleteMany({ orgId }),
+    DietPlan.deleteMany({ orgId }),
+    WorkoutPlan.deleteMany({ orgId }),
+    ProgressLog.deleteMany({ orgId }),
+    Announcement.deleteMany({ orgId }),
+  ]);
+
+  console.log(`✅ All child documents for Organization ${orgId} deleted.`);
+  next();
+});
 
 
 // ============================================
@@ -192,6 +276,34 @@ organizationSchema.methods.updateTrainerCount = async function(increment) {
  */
 organizationSchema.statics.findActive = function() {
   return this.find({ isActive: true });
+};
+
+/**
+ * Static: Find organization by slug
+ * @param {String} slug - Organization slug
+ * @returns {Promise<Object>}
+ */
+organizationSchema.statics.findBySlug = function(slug) {
+  return this.findOne({ slug: slug.toLowerCase(), isActive: true });
+};
+
+/**
+ * Static: Generate a unique slug from a name
+ * Appends a numeric suffix if the base slug is already taken
+ * @param {String} name - The gym name to slugify
+ * @returns {Promise<String>} - A unique slug
+ */
+organizationSchema.statics.generateUniqueSlug = async function(name) {
+  const baseSlug = generateSlug(name);
+  let slug = baseSlug;
+  let counter = 1;
+
+  while (await this.findOne({ slug })) {
+    slug = `${baseSlug}-${counter}`;
+    counter++;
+  }
+
+  return slug;
 };
 
 

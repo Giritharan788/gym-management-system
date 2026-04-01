@@ -25,14 +25,27 @@ const {
 const register = async (req, res) => {
   try {
     // 1. Extract data from request body
-    const { name, email, password, role, orgId } = req.body;
+    const { name, email, password, role, orgId, slug } = req.body;
 
     // 2. Validate required fields
-    if (!name || !email || !password || !role || !orgId) {
+    if (!name || !email || !password || !role || (!orgId && !slug)) {
       return res.status(400).json({
         status: 'error',
-        message: 'All fields are required (name, email, password, role, orgId)'
+        message: 'All fields are required (name, email, password, role, orgId or slug)'
       });
+    }
+
+    // 2b. Resolve slug to orgId if slug was provided
+    let resolvedOrgId = orgId;
+    if (slug && !orgId) {
+      const org = await Organization.findBySlug(slug);
+      if (!org) {
+        return res.status(404).json({
+          status: 'error',
+          message: 'Organization not found'
+        });
+      }
+      resolvedOrgId = org._id;
     }
 
     // 3. Validate password length
@@ -44,7 +57,7 @@ const register = async (req, res) => {
     }
 
     // 4. Check if organization exists
-    const organization = await Organization.findById(orgId);
+    const organization = await Organization.findById(resolvedOrgId);
     if (!organization) {
       return res.status(404).json({
         status: 'error',
@@ -61,7 +74,7 @@ const register = async (req, res) => {
     }
 
     // 6. Check if email already exists in this organization
-    const existingUser = await User.findOne({ email, orgId });
+    const existingUser = await User.findOne({ email, orgId: resolvedOrgId });
     if (existingUser) {
       return res.status(409).json({
         status: 'error',
@@ -79,7 +92,7 @@ const register = async (req, res) => {
       email,
       password: hashedPassword,
       role,
-      orgId,
+      orgId: resolvedOrgId,
       isActive: true
     });
 
@@ -148,18 +161,38 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   try {
     // 1. Extract credentials from request body
-    const { email, password, orgId } = req.body;
+    // Supports both slug-based and orgId-based login
+    const { email, password, orgId, slug } = req.body;
 
     // 2. Validate required fields
-    if (!email || !password || !orgId) {
+    if (!email || !password || (!orgId && !slug)) {
       return res.status(400).json({
         status: 'error',
-        message: 'Email, password, and orgId are required'
+        message: 'Email, password, and either orgId or slug are required'
       });
     }
 
-    // 3. Find user by email and orgId (explicitly include password field)
-    const user = await User.findOne({ email, orgId }).select('+password');
+    // 3. Resolve slug to orgId if slug was provided
+    let resolvedOrgId = orgId;
+    if (slug && !orgId) {
+      const org = await Organization.findBySlug(slug);
+      if (!org) {
+        return res.status(404).json({
+          status: 'error',
+          message: 'Organization not found. Please check your Gym ID.'
+        });
+      }
+      if (!org.isActive) {
+        return res.status(403).json({
+          status: 'error',
+          message: 'Organization is inactive.'
+        });
+      }
+      resolvedOrgId = org._id;
+    }
+
+    // 4. Find user by email and orgId (explicitly include password field)
+    const user = await User.findOne({ email, orgId: resolvedOrgId }).select('+password');
 
     // 4. Check if user exists
     if (!user) {

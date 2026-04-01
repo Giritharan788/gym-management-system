@@ -1,8 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Login from '../pages/Login'
+import OrganizationSignup from '../pages/OrganizationSignup'
 import DashboardLayout from '../components/layout/DashboardLayout'
 import DashboardPage from '../pages/dashboard/DashboardPage'
+import OrganizationSettings from '../pages/dashboard/OrganizationSettings'
 import TrainerDashboard from '../pages/trainer/TrainerDashboard'
 import MemberDashboard from '../pages/member/MemberDashboard'
 import MembersPage from '../pages/members/MembersPage'
@@ -41,7 +43,9 @@ function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Public routes */}
         <Route path="/login" element={<Login />} />
+        <Route path="/register-gym" element={<OrganizationSignup />} />
 
         {/* Kiosk — admin only, no sidebar/navbar */}
         <Route
@@ -61,6 +65,7 @@ function AppRouter() {
           }
         >
           <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['admin']}><DashboardPage /></ProtectedRoute>} />
+          <Route path="/org-settings" element={<ProtectedRoute allowedRoles={['admin']}><OrganizationSettings /></ProtectedRoute>} />
           <Route path="/trainer-dashboard" element={<ProtectedRoute allowedRoles={['trainer']}><TrainerDashboard /></ProtectedRoute>} />
           <Route path="/member-dashboard" element={<ProtectedRoute allowedRoles={['member']}><MemberDashboard /></ProtectedRoute>} />
           <Route path="/members" element={<ProtectedRoute allowedRoles={['admin','trainer']}><MembersPage /></ProtectedRoute>} />

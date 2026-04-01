@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
-import { Zap } from "lucide-react";
+import { Zap, Building2 } from "lucide-react";
 
 function Login() {
-  const [orgId, setOrgId] = useState("");
+  const [slug, setSlug] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -31,7 +31,7 @@ function Login() {
       const response = await api.post("/auth/login", {
         email,
         password,
-        orgId,
+        slug,
       });
       const { accessToken, user } = response.data.data;
       login(user, accessToken);
@@ -77,7 +77,16 @@ function Login() {
       </div>
 
       {/* Right panel */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-zinc-50">
+      <div className="flex-1 flex items-center justify-center p-8 bg-zinc-50 relative">
+        {/* Register CTA */}
+        <Link
+          to="/register-gym"
+          className="absolute top-6 right-6 flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg shadow-indigo-200 transition-all duration-200 hover:shadow-xl hover:shadow-indigo-200 hover:scale-[1.02] active:scale-[0.98]"
+        >
+          <Building2 size={14} />
+          Register Your Gym
+        </Link>
+
         <div className="w-full max-w-sm">
           <div className="mb-8">
             <h2 className="text-2xl font-black text-zinc-900 tracking-tight">
@@ -97,14 +106,14 @@ function Login() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-medium text-zinc-500 uppercase tracking-wide">
-                Organization ID
+                Gym ID (Slug)
               </label>
               <input
                 type="text"
-                value={orgId}
-                onChange={(e) => setOrgId(e.target.value)}
+                value={slug}
+                onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
                 required
-                placeholder="Your gym's org ID"
+                placeholder="e.g. iron-fitness-gym"
                 className="w-full bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
               />
             </div>

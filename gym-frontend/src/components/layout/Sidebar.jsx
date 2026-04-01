@@ -14,6 +14,7 @@ const navItems = [
   { path: '/diet-plans', label: 'Diet Plans', role: ['admin', 'trainer', 'member'] },
   { path: '/announcements', label: 'Announcements', role: ['admin'] },
   { path: '/member-announcements', label: 'Announcements', role: ['member'] },
+  { path: '/org-settings', label: 'Organization', role: ['admin'] },
 ]
 
 function Sidebar() {
