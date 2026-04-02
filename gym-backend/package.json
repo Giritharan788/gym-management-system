@@ -26,7 +26,8 @@
     "joi": "^17.11.0",
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^7.1.1",
-    "mongoose": "^8.0.3"
+    "mongoose": "^8.0.3",
+    "nodemailer": "^6.9.16"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"

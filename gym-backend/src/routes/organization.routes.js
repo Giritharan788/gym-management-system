@@ -23,7 +23,7 @@ const { authenticate, authorize } = require('../middleware/auth');
  * @route   POST /api/organizations
  * @desc    Register a new gym organization + first admin
  * @access  Public
- * @body    { gymName, slug?, ownerName, email, phone, address?, adminName, adminEmail, adminPassword }
+ * @body    { gymName, slug?, ownerName, email, phone, address?, adminName, adminEmail, adminPassword, otp }
  */
 router.post('/', createOrganization);
 

@@ -6,6 +6,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const Organization = require('../models/Organization');
 const User = require('../models/User');
+const Otp = require('../models/Otp');
 const {
   generateAccessToken,
   generateRefreshToken
@@ -23,9 +24,7 @@ const {
  * @access Public
  */
 const createOrganization = async (req, res) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
+  let session = null;
   try {
     const {
       gymName,
@@ -37,28 +36,44 @@ const createOrganization = async (req, res) => {
       // Admin details
       adminName,
       adminEmail,
-      adminPassword
+      adminPassword,
+      otp
     } = req.body;
 
     // 1. Validate required fields
-    if (!gymName || !ownerName || !email || !phone || !adminName || !adminEmail || !adminPassword) {
-      await session.abortTransaction();
+    if (!gymName || !ownerName || !email || !phone || !adminName || !adminEmail || !adminPassword || otp === undefined || otp === '') {
       return res.status(400).json({
         status: 'error',
-        message: 'Required fields: gymName, ownerName, email, phone, adminName, adminEmail, adminPassword'
+        message: 'Required fields: gymName, ownerName, email, phone, adminName, adminEmail, adminPassword, otp'
       });
     }
 
     // 2. Validate admin password length
     if (adminPassword.length < 8) {
-      await session.abortTransaction();
       return res.status(400).json({
         status: 'error',
         message: 'Admin password must be at least 8 characters long'
       });
     }
 
-    // 3. Check if organization email already exists
+    // 3. Verify email OTP (before any registration transaction)
+    const adminEmailNorm = String(adminEmail).toLowerCase().trim();
+    const otpString = String(otp).trim();
+    const latestOtp = await Otp.findOne({ email: adminEmailNorm }).sort({ createdAt: -1 });
+
+    if (!latestOtp || latestOtp.otp !== otpString) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Invalid or expired verification code'
+      });
+    }
+
+    await Otp.deleteOne({ _id: latestOtp._id });
+
+    session = await mongoose.startSession();
+    session.startTransaction();
+
+    // 4. Check if organization email already exists
     const existingOrg = await Organization.findOne({ email });
     if (existingOrg) {
       await session.abortTransaction();
@@ -68,7 +83,7 @@ const createOrganization = async (req, res) => {
       });
     }
 
-    // 4. Generate or validate slug
+    // 5. Generate or validate slug
     let finalSlug;
     if (slug) {
       // User provided a custom slug — check uniqueness
@@ -86,7 +101,7 @@ const createOrganization = async (req, res) => {
       finalSlug = await Organization.generateUniqueSlug(gymName);
     }
 
-    // 5. Create organization (within transaction)
+    // 6. Create organization (within transaction)
     const [organization] = await Organization.create([{
       gymName,
       slug: finalSlug,
@@ -105,7 +120,7 @@ const createOrganization = async (req, res) => {
       isActive: true
     }], { session });
 
-    // 6. Check if admin email already exists (across all orgs)
+    // 7. Check if admin email already exists (across all orgs)
     const existingUser = await User.findOne({ email: adminEmail, orgId: organization._id });
     if (existingUser) {
       await session.abortTransaction();
@@ -115,10 +130,10 @@ const createOrganization = async (req, res) => {
       });
     }
 
-    // 7. Hash admin password
+    // 8. Hash admin password
     const hashedPassword = await bcrypt.hash(adminPassword, 12);
 
-    // 8. Create admin user (within transaction)
+    // 9. Create admin user (within transaction)
     const [adminUser] = await User.create([{
       name: adminName,
       email: adminEmail,
@@ -128,10 +143,10 @@ const createOrganization = async (req, res) => {
       isActive: true
     }], { session });
 
-    // 9. Commit transaction
+    // 10. Commit transaction
     await session.commitTransaction();
 
-    // 10. Generate tokens for immediate login
+    // 11. Generate tokens for immediate login
     const accessToken = generateAccessToken({
       userId: adminUser._id,
       role: adminUser.role,
@@ -142,7 +157,7 @@ const createOrganization = async (req, res) => {
       userId: adminUser._id
     });
 
-    // 11. Set refresh token cookie
+    // 12. Set refresh token cookie
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -150,7 +165,7 @@ const createOrganization = async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
-    // 12. Send response
+    // 13. Send response
     res.status(201).json({
       status: 'success',
       message: 'Organization created successfully! You can now log in.',
@@ -173,7 +188,9 @@ const createOrganization = async (req, res) => {
     });
 
   } catch (error) {
-    await session.abortTransaction();
+    if (session) {
+      await session.abortTransaction();
+    }
     console.error('Create organization error:', error);
 
     // Handle Mongoose validation errors
@@ -191,7 +208,9 @@ const createOrganization = async (req, res) => {
       error: error.message
     });
   } finally {
-    session.endSession();
+    if (session) {
+      session.endSession();
+    }
   }
 };
 
