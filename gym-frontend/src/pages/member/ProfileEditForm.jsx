@@ -77,7 +77,7 @@ function ProfileEditForm({ onClose, onSuccess, profile }) {
         />
 
         <div>
-          <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Emergency Contact</p>
+          <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-3">Emergency Contact</p>
           <div className="grid grid-cols-3 gap-3">
             <Input label="Name" name="emergencyName" value={formData.emergencyName} onChange={set} placeholder="John Doe" />
             <Input label="Phone" name="emergencyPhone" value={formData.emergencyPhone} onChange={set} placeholder="+91 98765 43210" />

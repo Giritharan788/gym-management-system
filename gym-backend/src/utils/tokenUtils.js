@@ -28,16 +28,32 @@ const REFRESH_TOKEN_EXPIRY = process.env.JWT_REFRESH_EXPIRY || '7d';
  * @throws  {Error}                  - If required fields are missing.
  */
 const generateAccessToken = (payload) => {
-  if (!payload.userId || !payload.role || !payload.orgId) {
+  if (!payload.userId || !payload.role) {
     throw new Error('Missing required fields in token payload');
   }
 
+  // orgId is required for all roles except superadmin
+  if (payload.role !== 'superadmin' && !payload.orgId) {
+    throw new Error('Missing required orgId in token payload');
+  }
+
+  const tokenPayload = {
+    userId: payload.userId,
+    role:   payload.role,
+  };
+
+  // Only include orgId if present (superadmin won't have one)
+  if (payload.orgId) {
+    tokenPayload.orgId = payload.orgId;
+  }
+
+  // Include isDemo flag if present
+  if (payload.isDemo) {
+    tokenPayload.isDemo = true;
+  }
+
   const token = jwt.sign(
-    {
-      userId: payload.userId,
-      role:   payload.role,
-      orgId:  payload.orgId
-    },
+    tokenPayload,
     ACCESS_TOKEN_SECRET,
     {
       expiresIn: ACCESS_TOKEN_EXPIRY,

@@ -79,7 +79,7 @@ function ProgressForm({ onClose, onSuccess, editData, members, myMemberId }) {
         </div>
 
         <div>
-          <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide mb-3">Body Measurements (cm) — optional</p>
+          <p className="text-xs font-medium text-[#6B7280] uppercase tracking-wide mb-3">Body Measurements (cm) — optional</p>
           <div className="grid grid-cols-3 gap-3">
             {['chest', 'waist', 'hips', 'biceps', 'thighs', 'calves'].map(field => (
               <Input key={field} label={field} type="number" name={field} value={formData.measurements[field]} onChange={setMeasurement} step="0.1" placeholder="—" />

@@ -6,13 +6,13 @@ import {
 import { Card } from '../../components/ui'
 
 const COLORS = {
-  weight: '#6366f1',
-  chest: '#f43f5e',
-  waist: '#f59e0b',
-  hips: '#10b981',
-  biceps: '#3b82f6',
-  thighs: '#8b5cf6',
-  calves: '#ec4899'
+  weight: '#2563EB',
+  chest: '#DC2626',
+  waist: '#D97706',
+  hips: '#16A34A',
+  biceps: '#7C3AED',
+  thighs: '#2563EB',
+  calves: '#0891B2',
 }
 
 function ProgressCharts({ logs }) {
@@ -64,8 +64,8 @@ function ProgressCharts({ logs }) {
   if (logs.length < 2) {
     return (
       <div className="text-center py-20">
-        <p className="text-zinc-500 font-medium">Need at least 2 progress logs to show charts.</p>
-        <p className="text-zinc-400 text-sm mt-1">Keep logging your progress!</p>
+        <p className="text-[#6B7280] font-medium">Need at least 2 progress logs to show charts.</p>
+        <p className="text-[#6B7280] text-sm mt-1">Keep logging your progress!</p>
       </div>
     )
   }
@@ -74,15 +74,15 @@ function ProgressCharts({ logs }) {
     if (!active || !payload) return null
     return (
       <div style={{
-        background: '#fff',
-        border: '1px solid #e4e4e7',
+        background: '#FFFFFF',
+        border: '1px solid #E5E7EB',
         borderRadius: '10px',
         boxShadow: '0 4px 14px rgba(0,0,0,0.08)',
         padding: '10px 14px'
       }}>
-        <p style={{ fontSize: 11, fontWeight: 700, color: '#71717a', marginBottom: 4 }}>{label}</p>
+        <p style={{ fontSize: 11, fontWeight: 700, color: '#9CA3AF', marginBottom: 4, textTransform: 'uppercase' }}>{label}</p>
         {payload.map((entry, i) => (
-          <p key={i} style={{ fontSize: 13, fontWeight: 600, color: entry.color, margin: 0 }}>
+          <p key={i} style={{ fontSize: 13, fontWeight: 700, color: entry.color, margin: 0, textTransform: 'capitalize' }}>
             {entry.name}: {entry.value} {entry.name === 'weight' ? 'kg' : 'cm'}
           </p>
         ))}
@@ -94,8 +94,8 @@ function ProgressCharts({ logs }) {
     <div className="space-y-6">
       {/* Weight Trend */}
       <Card className="p-6">
-        <h3 className="text-sm font-bold text-zinc-800 uppercase tracking-wider mb-2">Weight Trend</h3>
-        <p className="text-xs text-zinc-400 mb-6">Weight (kg)</p>
+        <h3 className="text-sm font-bold text-[#000000] uppercase tracking-wider mb-2">Weight Trend</h3>
+        <p className="text-xs text-[#6B7280] mb-6 font-medium">Weight (kg)</p>
         <ResponsiveContainer width="100%" height={320}>
           <AreaChart data={weightData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
             <defs>
@@ -104,18 +104,18 @@ function ProgressCharts({ logs }) {
                 <stop offset="95%" stopColor={COLORS.weight} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="#f4f4f5" strokeDasharray="3 3" />
+            <CartesianGrid stroke="#F1F3F5" strokeDasharray="3 3" />
             <XAxis
               dataKey="date"
-              axisLine={{ stroke: '#d4d4d8' }}
+              axisLine={{ stroke: '#E5E7EB' }}
               tickLine={false}
-              tick={{ fontSize: 11, fill: '#71717a' }}
+              tick={{ fontSize: 11, fill: '#9CA3AF', fontWeight: 500 }}
               padding={{ left: 20, right: 20 }}
             />
             <YAxis
-              axisLine={{ stroke: '#d4d4d8' }}
+              axisLine={{ stroke: '#E5E7EB' }}
               tickLine={false}
-              tick={{ fontSize: 11, fill: '#71717a' }}
+              tick={{ fontSize: 11, fill: '#9CA3AF', fontWeight: 500 }}
               domain={['dataMin - 2', 'dataMax + 2']}
               unit=" kg"
               width={60}
@@ -125,10 +125,10 @@ function ProgressCharts({ logs }) {
               type="linear"
               dataKey="weight"
               stroke={COLORS.weight}
-              strokeWidth={2.5}
+              strokeWidth={3}
               fill="url(#weightGradient)"
-              dot={{ fill: '#fff', stroke: COLORS.weight, strokeWidth: 2, r: 5 }}
-              activeDot={{ r: 7, stroke: COLORS.weight, strokeWidth: 2, fill: '#fff' }}
+              dot={{ fill: '#FFFFFF', stroke: COLORS.weight, strokeWidth: 2, r: 4 }}
+              activeDot={{ r: 6, stroke: COLORS.weight, strokeWidth: 2, fill: '#FFFFFF' }}
             />
           </AreaChart>
         </ResponsiveContainer>
@@ -137,40 +137,40 @@ function ProgressCharts({ logs }) {
       {/* Measurements Trend */}
       {measurementData.length >= 2 && activeMeasurements.length > 0 && (
         <Card className="p-6">
-          <h3 className="text-sm font-bold text-zinc-800 uppercase tracking-wider mb-2">Body Measurements Trend</h3>
-          <p className="text-xs text-zinc-400 mb-6">Measurements (cm)</p>
+          <h3 className="text-sm font-bold text-[#000000] uppercase tracking-wider mb-2">Body Measurements Trend</h3>
+          <p className="text-xs text-[#6B7280] mb-6 font-medium">Measurements (cm)</p>
           <ResponsiveContainer width="100%" height={350}>
             <LineChart data={measurementData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-              <CartesianGrid stroke="#f4f4f5" strokeDasharray="3 3" />
+              <CartesianGrid stroke="#F1F3F5" strokeDasharray="3 3" />
               <XAxis
                 dataKey="date"
-                axisLine={{ stroke: '#d4d4d8' }}
+                axisLine={{ stroke: '#E5E7EB' }}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: '#71717a' }}
+                tick={{ fontSize: 11, fill: '#9CA3AF', fontWeight: 500 }}
                 padding={{ left: 20, right: 20 }}
               />
               <YAxis
-                axisLine={{ stroke: '#d4d4d8' }}
+                axisLine={{ stroke: '#E5E7EB' }}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: '#71717a' }}
+                tick={{ fontSize: 11, fill: '#9CA3AF', fontWeight: 500 }}
                 unit=" cm"
                 width={60}
               />
               <Tooltip content={<CustomTooltip />} />
               <Legend
-                wrapperStyle={{ fontSize: 12, fontWeight: 600, paddingTop: 16 }}
+                wrapperStyle={{ fontSize: 12, fontWeight: 600, paddingTop: 16, color: '#6B7280' }}
                 iconType="circle"
                 iconSize={8}
               />
               {activeMeasurements.map(field => (
                 <Line
                   key={field}
-                  type="linear"
+                  type="monotone"
                   dataKey={field}
                   name={field}
                   stroke={COLORS[field]}
-                  strokeWidth={2}
-                  dot={{ fill: '#fff', stroke: COLORS[field], strokeWidth: 2, r: 4 }}
+                  strokeWidth={2.5}
+                  dot={{ fill: '#FFFFFF', stroke: COLORS[field], strokeWidth: 2, r: 4 }}
                   activeDot={{ r: 6 }}
                   connectNulls
                 />

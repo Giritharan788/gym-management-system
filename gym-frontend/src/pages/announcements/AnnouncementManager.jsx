@@ -1,87 +1,59 @@
 import { useState, useEffect } from 'react'
 import api from '../../api/axios'
-import { Card, Badge, Button, PageHeader, ConfirmModal, LoadingState, FormModal, Input, Select, Textarea, ErrorBanner } from '../../components/ui'
-import { Plus, Trash2 } from 'lucide-react'
+import { Card, Badge, Button, PageHeader, FormModal, Input, Select, Textarea, ConfirmModal, LoadingState } from '../../components/ui'
+import { Plus, Trash2, Megaphone } from 'lucide-react'
+
+// Monochrome badging for priorities
+const PRIORITY_STYLES = {
+  high: { label: 'High Priority', className: 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]' },
+  medium: { label: 'Important', className: 'bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]' },
+  low: { label: 'General', className: 'bg-[#F8F9FA] border-[#E5E7EB] text-[#6B7280]' }
+}
 
 function AnnouncementManager() {
   const [announcements, setAnnouncements] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [showForm, setShowForm] = useState(false)
-  const [confirmDelete, setConfirmDelete] = useState(null)
+  const [deleteId, setDeleteId] = useState(null)
 
-  // Form state
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [priority, setPriority] = useState('normal')
-  const [formLoading, setFormLoading] = useState(false)
-  const [formError, setFormError] = useState('')
+  useEffect(() => { fetchAnnouncements() }, [])
 
-  useEffect(() => { fetchAll() }, [])
-
-  const fetchAll = async () => {
+  const fetchAnnouncements = async () => {
     try {
       setLoading(true)
-      const res = await api.get('/announcements/admin')
-      setAnnouncements(res.data.data.announcements || [])
-    } catch { /* ignore */ }
-    finally { setLoading(false) }
-  }
-
-  const handleCreate = async (e) => {
-    e.preventDefault()
-    setFormLoading(true)
-    setFormError('')
-    try {
-      await api.post('/announcements', { title, content, priority })
-      setShowForm(false)
-      setTitle(''); setContent(''); setPriority('normal')
-      fetchAll()
-    } catch (err) {
-      setFormError(err.response?.data?.message || 'Failed to create')
-    } finally { setFormLoading(false) }
+      const res = await api.get('/announcements')
+      setAnnouncements(res.data.data.announcements)
+    } catch {
+      setError('Failed to load announcements')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleDelete = async () => {
     try {
-      await api.delete(`/announcements/${confirmDelete}`)
-      setConfirmDelete(null)
-      fetchAll()
-    } catch { setConfirmDelete(null) }
-  }
-
-  const PRIORITY_COLORS = {
-    urgent: 'danger',
-    important: 'warning',
-    normal: 'info'
+      await api.delete(`/announcements/${deleteId}`)
+      setDeleteId(null)
+      fetchAnnouncements()
+    } catch {
+      setDeleteId(null)
+    }
   }
 
   if (loading) return <LoadingState message="Loading announcements..." />
+  if (error) return <div className="bg-[#F8F9FA] text-[#000000] text-sm px-4 py-3 rounded-xl border border-[#E5E7EB] font-medium">{error}</div>
 
   return (
     <div>
-      {confirmDelete && (
-        <ConfirmModal message="Delete this announcement?" onConfirm={handleDelete} onCancel={() => setConfirmDelete(null)} />
+      {deleteId && (
+        <ConfirmModal
+          message="This will permanently delete this announcement."
+          onConfirm={handleDelete}
+          onCancel={() => setDeleteId(null)}
+        />
       )}
-      {showForm && (
-        <FormModal title="New Announcement" onClose={() => setShowForm(false)}>
-          {formError && <ErrorBanner message={formError} />}
-          <form onSubmit={handleCreate} className="space-y-4">
-            <Input label="Title" value={title} onChange={e => setTitle(e.target.value)} required placeholder="Holiday closure, New batch..." />
-            <Textarea label="Content" value={content} onChange={e => setContent(e.target.value)} required rows={4} placeholder="Write your announcement..." />
-            <Select label="Priority" value={priority} onChange={e => setPriority(e.target.value)}>
-              <option value="normal">Normal</option>
-              <option value="important">Important</option>
-              <option value="urgent">Urgent</option>
-            </Select>
-            <div className="flex gap-3 pt-2">
-              <Button type="button" variant="secondary" className="flex-1" onClick={() => setShowForm(false)}>Cancel</Button>
-              <Button type="submit" className="flex-1" disabled={formLoading}>
-                {formLoading ? 'Posting...' : 'Post Announcement'}
-              </Button>
-            </div>
-          </form>
-        </FormModal>
-      )}
+      {showForm && <AnnouncementForm onClose={() => setShowForm(false)} onSuccess={fetchAnnouncements} />}
 
       <PageHeader
         title="Announcements"
@@ -93,32 +65,82 @@ function AnnouncementManager() {
         }
       />
 
-      <div className="space-y-3">
+      <div className="space-y-4 max-w-4xl">
         {announcements.length === 0 ? (
-          <Card className="p-12 text-center">
-            <p className="text-zinc-500 font-medium">No announcements yet.</p>
+          <Card className="p-12 text-center border-dashed">
+            <Megaphone size={40} className="text-[#2A2A2A] mx-auto mb-3" />
+            <p className="text-[#6B7280] font-medium">No announcements published yet.</p>
           </Card>
-        ) : announcements.map(a => (
-          <Card key={a._id} className="px-6 py-4 flex items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <p className="font-semibold text-zinc-900">{a.title}</p>
-                <Badge variant={PRIORITY_COLORS[a.priority]}>{a.priority}</Badge>
-                {!a.isActive && <Badge variant="default">Inactive</Badge>}
-              </div>
-              <p className="text-sm text-zinc-600 whitespace-pre-line">{a.content}</p>
-              <p className="text-xs text-zinc-400 mt-2 font-medium">
-                {new Date(a.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                {a.createdBy?.name && ` · ${a.createdBy.name}`}
-              </p>
-            </div>
-            <Button variant="danger" size="sm" onClick={() => setConfirmDelete(a._id)}>
-              <Trash2 size={13} />
-            </Button>
-          </Card>
-        ))}
+        ) : (
+          announcements.map(ann => {
+            const style = PRIORITY_STYLES[ann.priority] || PRIORITY_STYLES.low
+            return (
+              <Card key={ann._id} className="p-5 flex flex-col sm:flex-row sm:items-start gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2.5 mb-2">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${style.className}`}>
+                      {style.label}
+                    </span>
+                    <span className="text-xs text-[#6B7280] font-medium">
+                      {new Date(ann.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-bold text-[#000000] mb-1">{ann.title}</h3>
+                  <p className="text-sm text-[#6B7280] whitespace-pre-line leading-relaxed">{ann.content}</p>
+                </div>
+                <Button variant="danger" size="sm" onClick={() => setDeleteId(ann._id)} className="shrink-0 self-start sm:self-center">
+                  <Trash2 size={14} /> <span className="sm:hidden ml-1">Delete</span>
+                </Button>
+              </Card>
+            )
+          })
+        )}
       </div>
     </div>
+  )
+}
+
+function AnnouncementForm({ onClose, onSuccess }) {
+  const [formData, setFormData] = useState({ title: '', content: '', priority: 'low' })
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const set = (e) => setFormData({ ...formData, [e.target.name]: e.target.value })
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      await api.post('/announcements', formData)
+      onSuccess()
+      onClose()
+    } catch (err) {
+      setError(err.response?.data?.message || 'Something went wrong')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <FormModal title="New Announcement" onClose={onClose}>
+      {error && <div className="bg-[#F8F9FA] text-[#000000] text-sm px-4 py-3 rounded-xl border border-[#E5E7EB] font-medium mb-4">{error}</div>}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input label="Title" name="title" value={formData.title} onChange={set} required placeholder="e.g. Gym closure on holiday" />
+        <Textarea label="Content" name="content" value={formData.content} onChange={set} required rows={4} placeholder="Type the announcement details here..." />
+        <Select label="Priority" name="priority" value={formData.priority} onChange={set}>
+          <option value="low">General (Low)</option>
+          <option value="medium">Important (Medium)</option>
+          <option value="high">Urgent (High)</option>
+        </Select>
+        <div className="flex gap-3 pt-2">
+          <Button type="button" variant="secondary" className="flex-1" onClick={onClose}>Cancel</Button>
+          <Button type="submit" className="flex-1" disabled={loading}>
+            {loading ? 'Publishing...' : 'Publish Announcement'}
+          </Button>
+        </div>
+      </form>
+    </FormModal>
   )
 }
 

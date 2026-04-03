@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import api from '../../api/axios'
 import { FormModal, Input, Select, Button, ErrorBanner } from '../../components/ui'
+import PasswordInput from '../../components/ui/PasswordInput'
 
-// Calculates subscription end date based on membership type, starting from today
 function calculateEndDate(type) {
   const date = new Date()
   if (type === 'monthly')   date.setMonth(date.getMonth() + 1)
@@ -17,7 +17,6 @@ function MemberForm({ onClose, onSuccess, editData }) {
     email: editData?.userId?.email || '',
     password: '',
     membershipType: editData?.membershipType || 'monthly',
-    // New — track membership status in edit mode
     membershipStatus: editData?.membershipStatus || 'active',
     subscriptionEnd: editData?.subscriptionEnd
       ? new Date(editData.subscriptionEnd).toISOString().split('T')[0]
@@ -32,7 +31,6 @@ function MemberForm({ onClose, onSuccess, editData }) {
 
   const set = (e) => {
     const { name, value } = e.target
-    // When membership type changes, auto-recalculate the end date
     if (name === 'membershipType') {
       setFormData(prev => ({
         ...prev,
@@ -53,8 +51,6 @@ function MemberForm({ onClose, onSuccess, editData }) {
         await api.patch(`/members/${editData._id}`, {
           membershipType: formData.membershipType,
           membershipStatus: formData.membershipStatus,
-          // If admin is setting status to active, recalculate dates from today
-          // If paused or expired, we don't touch the dates
           ...(formData.membershipStatus === 'active' && {
             subscriptionStart: new Date(),
             subscriptionEnd: calculateEndDate(formData.membershipType),
@@ -77,25 +73,24 @@ function MemberForm({ onClose, onSuccess, editData }) {
     }
   }
 
-  // ── Success screen after member creation ──────────────────────────────────
   if (createdMember) {
     return (
       <FormModal title="Member Created" onClose={onClose}>
         <div className="text-center py-4">
-          <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-14 h-14 bg-[#F0FDF4] border border-[#BBF7D0] rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl">✅</span>
           </div>
-          <h3 className="text-lg font-black text-zinc-900">{createdMember.userId?.name}</h3>
-          <p className="text-sm text-zinc-500 font-medium mt-0.5">{createdMember.userId?.email}</p>
+          <h3 className="text-lg font-bold text-[#000000]">{createdMember.userId?.name}</h3>
+          <p className="text-sm text-[#6B7280] font-medium mt-0.5">{createdMember.userId?.email}</p>
 
-          <div className="mt-6 bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5">
-            <p className="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-2">
+          <div className="mt-6 bg-[#000000] text-white border border-[#000000] rounded-2xl p-5">
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest mb-2">
               Kiosk Member Code
             </p>
-            <p className="text-5xl font-black text-indigo-700 tracking-widest">
+            <p className="text-5xl font-black text-white tracking-widest">
               {createdMember.memberCode ?? '—'}
             </p>
-            <p className="text-xs text-indigo-400 font-medium mt-2">
+            <p className="text-xs text-white/60 font-medium mt-2">
               Share this code with the member for kiosk check-in
             </p>
           </div>
@@ -106,7 +101,6 @@ function MemberForm({ onClose, onSuccess, editData }) {
     )
   }
 
-  // ── Default form ──────────────────────────────────────────────────────────
   return (
     <FormModal title={editData ? 'Edit Member' : 'Add Member'} onClose={onClose}>
       {error && <ErrorBanner message={error} />}
@@ -115,11 +109,10 @@ function MemberForm({ onClose, onSuccess, editData }) {
           <>
             <Input label="Full Name" name="name" value={formData.name} onChange={set} required placeholder="John Doe" />
             <Input label="Email" type="email" name="email" value={formData.email} onChange={set} required placeholder="john@example.com" />
-            <Input label="Password" type="password" name="password" value={formData.password} onChange={set} required placeholder="••••••••" />
+            <PasswordInput label="Password" name="password" value={formData.password} onChange={set} required placeholder="••••••••" />
           </>
         )}
 
-        {/* Status dropdown — only shown in edit mode */}
         {editData && (
           <Select label="Membership Status" name="membershipStatus" value={formData.membershipStatus} onChange={set}>
             <option value="active">Active</option>
@@ -134,18 +127,17 @@ function MemberForm({ onClose, onSuccess, editData }) {
           <option value="yearly">Yearly</option>
         </Select>
 
-        {/* Only show the new end date preview when creating OR when reactivating */}
         {(!editData || formData.membershipStatus === 'active') && (
-          <div className="bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-3">
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mb-0.5">
+          <div className="bg-[#F8F9FA] border border-[#E5E7EB] rounded-xl px-4 py-3">
+            <p className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wide mb-0.5">
               {editData ? 'New Subscription End Date' : 'Subscription End Date'}
             </p>
-            <p className="text-sm font-semibold text-zinc-900">
+            <p className="text-sm font-semibold text-[#000000]">
               {new Date(calculateEndDate(formData.membershipType)).toLocaleDateString('en-GB', {
                 year: 'numeric', month: 'long', day: 'numeric'
               })}
             </p>
-            <p className="text-xs text-zinc-500 mt-0.5">Auto-calculated from today</p>
+            <p className="text-xs text-[#6B7280] mt-0.5">Auto-calculated from today</p>
           </div>
         )}
 

@@ -35,7 +35,7 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       enum: {
-        values: ['admin', 'trainer', 'member'],
+        values: ['superadmin', 'admin', 'trainer', 'member'],
         message: '{VALUE} is not a valid role'
       },
       required: [true, 'Role is required'],
@@ -45,7 +45,12 @@ const userSchema = new mongoose.Schema(
     orgId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Organization',
-      required: [true, 'Organization ID is required'],
+      required: [
+        function () {
+          return this.role !== 'superadmin';
+        },
+        'Organization ID is required'
+      ],
       index: true
     },
 
@@ -53,6 +58,11 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
       index: true
+    },
+
+    isDemo: {
+      type: Boolean,
+      default: false
     },
 
     lastLogin: {
@@ -70,7 +80,7 @@ const userSchema = new mongoose.Schema(
 // INDEXES
 // ============================================
 
-userSchema.index({ orgId: 1, email: 1 }, { unique: true });
+userSchema.index({ orgId: 1, email: 1 }, { unique: true, partialFilterExpression: { orgId: { $exists: true } } });
 userSchema.index({ orgId: 1, role: 1, isActive: 1 });
 
 // ============================================

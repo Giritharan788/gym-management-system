@@ -227,7 +227,8 @@ const login = async (req, res) => {
     const accessToken = generateAccessToken({
       userId: user._id,
       role: user.role,
-      orgId: user.orgId
+      orgId: user.orgId,
+      isDemo: user.isDemo
     });
 
     const refreshToken = generateRefreshToken({
@@ -252,7 +253,8 @@ const login = async (req, res) => {
           name: user.name,
           email: user.email,
           role: user.role,
-          orgId: user.orgId
+          orgId: user.orgId,
+          isDemo: user.isDemo || false
         },
         accessToken
       }
@@ -411,6 +413,7 @@ const getCurrentUser = async (req, res) => {
           email: user.email,
           role: user.role,
           organization: user.orgId,
+          isDemo: user.isDemo || false,
           createdAt: user.createdAt
         }
       }

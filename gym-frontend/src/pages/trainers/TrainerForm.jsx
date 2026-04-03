@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import api from '../../api/axios'
 import { FormModal, Input, Select, Textarea, Button, ErrorBanner } from '../../components/ui'
+import PasswordInput from '../../components/ui/PasswordInput'
 
 function TrainerForm({ onClose, onSuccess, editData }) {
   const [formData, setFormData] = useState({
     name: editData?.userId?.name || '',
     email: editData?.userId?.email || '',
-    // In edit mode password starts empty — only sent if admin types something
     password: '',
     specialization: editData?.specialization?.join(', ') || '',
     certifications: editData?.certifications?.join(', ') || '',
@@ -28,9 +28,6 @@ function TrainerForm({ onClose, onSuccess, editData }) {
     try {
       const toArray = (str) => str.split(',').map(s => s.trim()).filter(Boolean)
       if (editData) {
-        // Build the patch payload
-        // name and email always included
-        // password only included if admin actually typed something
         const payload = {
           name: formData.name,
           email: formData.email,
@@ -42,7 +39,6 @@ function TrainerForm({ onClose, onSuccess, editData }) {
           salary: formData.salary,
           maxMembers: formData.maxMembers,
         }
-        // Only add password to payload if it was filled in
         if (formData.password) {
           payload.password = formData.password
         }
@@ -67,23 +63,17 @@ function TrainerForm({ onClose, onSuccess, editData }) {
     <FormModal title={editData ? 'Edit Trainer' : 'Add Trainer'} onClose={onClose}>
       {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-4">
-
-        {/* Name and email shown in both create and edit mode */}
         <Input label="Full Name" name="name" value={formData.name} onChange={set} required placeholder="Jane Doe" />
         <Input label="Email" type="email" name="email" value={formData.email} onChange={set} required placeholder="jane@gym.com" />
 
-        {/* Password — required on create, optional on edit */}
-        <div>
-          <Input
-            label={editData ? 'New Password (leave blank to keep current)' : 'Password'}
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={set}
-            required={!editData}
-            placeholder="••••••••"
-          />
-        </div>
+        <PasswordInput
+          label={editData ? 'New Password (leave blank to keep current)' : 'Password'}
+          name="password"
+          value={formData.password}
+          onChange={set}
+          required={!editData}
+          placeholder="••••••••"
+        />
 
         <Input label="Specialization (comma separated)" name="specialization" value={formData.specialization} onChange={set} required placeholder="Weight Training, Yoga" />
         <Input label="Certifications (comma separated)" name="certifications" value={formData.certifications} onChange={set} placeholder="ACE, NASM" />

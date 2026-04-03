@@ -16,7 +16,6 @@ function TrainerDetailPage() {
     const fetchAll = async () => {
       try {
         setLoading(true)
-        // Both API calls fire at the same time, we wait for both to finish
         const [trainerRes, membersRes] = await Promise.all([
           api.get(`/trainers/${id}`),
           api.get(`/trainers/${id}/members`)
@@ -33,12 +32,10 @@ function TrainerDetailPage() {
   }, [id])
 
   if (loading) return <LoadingState message="Loading trainer profile..." />
-  if (error) return <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl border border-red-200 font-medium">{error}</div>
+  if (error) return <div className="bg-[#F8F9FA] text-[#000000] text-sm px-4 py-3 rounded-xl border border-[#E5E7EB] font-medium">{error}</div>
   if (!trainer) return null
 
   const employmentVariant = (e) => e === 'full-time' ? 'info' : e === 'part-time' ? 'warning' : 'default'
-  // Calculate capacity: use members.length (actual fetched members) divided by maxMembers
-  // Ensure maxMembers is valid and non-zero to avoid division by zero
   const maxCapacity = trainer.maxMembers && trainer.maxMembers > 0 ? trainer.maxMembers : 1
   const capacityPercent = Math.round((members.length / maxCapacity) * 100)
 
@@ -48,16 +45,16 @@ function TrainerDetailPage() {
       <div className="mb-6">
         <button
           onClick={() => navigate('/trainers')}
-          className="flex items-center gap-1.5 text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors mb-4"
+          className="flex items-center gap-1.5 text-sm font-medium text-[#6B7280] hover:text-[#000000] transition-colors mb-4"
         >
           <ArrowLeft size={14} /> Back to Trainers
         </button>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-black text-zinc-900 tracking-tight">
+            <h1 className="text-xl font-bold text-[#000000] tracking-tight sm:text-2xl">
               {trainer.userId?.name}
             </h1>
-            <p className="text-sm font-medium text-zinc-500 mt-0.5 flex items-center gap-1.5">
+            <p className="text-sm font-medium text-[#6B7280] mt-0.5 flex items-center gap-1.5">
               <Mail size={12} /> {trainer.userId?.email}
             </p>
           </div>
@@ -74,41 +71,41 @@ function TrainerDetailPage() {
 
           {/* Capacity card */}
           <Card className="p-5">
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <Users size={12} /> Member Capacity
             </p>
             <div className="flex items-end gap-2 mb-3">
-              <span className="text-3xl font-black text-zinc-900">{members.length}</span>
-              <span className="text-zinc-400 font-medium mb-1">/ {trainer.maxMembers}</span>
+              <span className="text-3xl font-black text-[#000000]">{members.length}</span>
+              <span className="text-[#6B7280] font-medium mb-1">/ {trainer.maxMembers}</span>
             </div>
             {/* Progress bar */}
-            <div className="w-full bg-zinc-100 rounded-full h-2">
+            <div className="w-full bg-[#E5E7EB] rounded-full h-2">
               <div
                 className={`h-2 rounded-full transition-all ${
-                  capacityPercent >= 90 ? 'bg-red-500' :
-                  capacityPercent >= 60 ? 'bg-amber-500' : 'bg-emerald-500'
+                  capacityPercent >= 90 ? 'bg-[#DC2626]' :
+                  capacityPercent >= 60 ? 'bg-[#D97706]' : 'bg-[#16A34A]'
                 }`}
                 style={{ width: `${capacityPercent}%` }}
               />
             </div>
-            <p className="text-xs text-zinc-500 font-medium mt-2">{capacityPercent}% capacity used</p>
+            <p className="text-xs text-[#6B7280] font-medium mt-2">{capacityPercent}% capacity used</p>
           </Card>
 
           {/* Experience */}
           <Card className="p-5">
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <Briefcase size={12} /> Experience
             </p>
-            <p className="text-2xl font-black text-zinc-900">
+            <p className="text-2xl font-black text-[#000000]">
               {trainer.experience}
-              <span className="text-sm font-medium text-zinc-500 ml-1">years</span>
+              <span className="text-sm font-medium text-[#6B7280] ml-1">years</span>
             </p>
           </Card>
 
           {/* Specializations */}
           {trainer.specialization?.length > 0 && (
             <Card className="p-5">
-              <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <Star size={12} /> Specializations
               </p>
               <div className="flex flex-wrap gap-2">
@@ -122,7 +119,7 @@ function TrainerDetailPage() {
           {/* Certifications */}
           {trainer.certifications?.length > 0 && (
             <Card className="p-5">
-              <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <Award size={12} /> Certifications
               </p>
               <div className="flex flex-wrap gap-2">
@@ -136,8 +133,8 @@ function TrainerDetailPage() {
           {/* Bio */}
           {trainer.bio && (
             <Card className="p-5">
-              <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Bio</p>
-              <p className="text-sm text-zinc-700 leading-relaxed">{trainer.bio}</p>
+              <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-2">Bio</p>
+              <p className="text-sm text-[#6B7280] leading-relaxed">{trainer.bio}</p>
             </Card>
           )}
         </div>
@@ -145,9 +142,9 @@ function TrainerDetailPage() {
         {/* Right column — assigned members */}
         <div className="lg:col-span-2">
           <Card className="overflow-hidden">
-            <div className="px-6 py-4 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-zinc-800 flex items-center gap-2">
-                <TrendingUp size={14} className="text-indigo-500" />
+            <div className="px-6 py-4 border-b border-[#E5E7EB] bg-[#F8F9FA] flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#6B7280] flex items-center gap-2">
+                <TrendingUp size={14} className="text-[#6B7280]" />
                 Assigned Members
               </h2>
               <Badge variant={members.length === 0 ? 'default' : 'success'}>
@@ -157,31 +154,31 @@ function TrainerDetailPage() {
             <div className='overflow-auto'>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200">
+                <tr className="border-b border-[#E5E7EB]">
                   {['Name', 'Email', 'Code', 'Membership', 'Status'].map(h => (
-                    <th key={h} className="text-left px-6 py-3.5 text-xs font-bold text-zinc-600 uppercase tracking-wider">
+                    <th key={h} className="text-left px-6 py-3.5 text-xs font-bold text-[#6B7280] uppercase tracking-wider">
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-[#F1F3F5]">
                 {members.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="text-center py-16 text-zinc-500 text-sm font-medium">
+                    <td colSpan={4} className="text-center py-16 text-[#6B7280] text-sm font-medium">
                       No members assigned yet
                     </td>
                   </tr>
                 ) : members.map(member => (
-                  <tr key={member._id} className="hover:bg-zinc-50 transition-colors">
-                    <td className="px-6 py-4 font-semibold text-zinc-900">{member.userId?.name}</td>
-                    <td className="px-6 py-4 text-zinc-600">{member.userId?.email}</td>
+                  <tr key={member._id} className="hover:bg-[#F8F9FA] transition-colors">
+                    <td className="px-6 py-4 font-semibold text-[#000000]">{member.userId?.name}</td>
+                    <td className="px-6 py-4 text-[#6B7280]">{member.userId?.email}</td>
                     <td className="px-6 py-4">
                       {member.memberCode
-                        ? <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-black tracking-widest border border-indigo-100">{member.memberCode}</span>
-                        : <span className="text-zinc-400 text-xs">—</span>}
+                        ? <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#000000] text-white border border-[#000000]  text-sm font-black tracking-widest border border-[#E5E7EB]">{member.memberCode}</span>
+                        : <span className="text-[#6B7280] text-xs">—</span>}
                     </td>
-                    <td className="px-6 py-4 text-zinc-700 font-medium capitalize">{member.membershipType}</td>
+                    <td className="px-6 py-4 text-[#6B7280] font-medium capitalize">{member.membershipType}</td>
                     <td className="px-6 py-4">
                       <Badge variant={member.membershipStatus === 'active' ? 'success' : member.membershipStatus === 'expired' ? 'danger' : 'warning'}>
                         {member.membershipStatus}

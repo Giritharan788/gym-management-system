@@ -1,1 +1,515 @@
 @import "tailwindcss";
+
+/* ── Design Tokens via Tailwind v4 @theme ─────────────────────── */
+@theme {
+  --color-accent: #000000;
+  --color-accent-light: #2D3139;
+  --color-accent-dark: #374151;
+  --color-accent-50: #F8F9FA;
+  --color-accent-100: #F1F3F5;
+  --color-accent-200: #E5E7EB;
+  --color-accent-500: #6B7280;
+  --color-accent-600: #4B5563;
+  --color-accent-700: #374151;
+
+  /* Semantic colors */
+  --color-success: #16A34A;
+  --color-success-light: #F0FDF4;
+  --color-warning: #D97706;
+  --color-warning-light: #FFFBEB;
+  --color-danger: #DC2626;
+  --color-danger-light: #FEF2F2;
+  --color-info: #2563EB;
+  --color-info-light: #EFF6FF;
+
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-sunken: #F8F9FA;
+
+  --color-border: #E5E7EB;
+  --color-border-light: #F1F3F5;
+
+  --color-sidebar: #FAFBFC;
+  --color-sidebar-hover: #F1F3F5;
+  --color-sidebar-active: #E9ECEF;
+  --color-sidebar-border: #E5E7EB;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CSS VARIABLES — LIGHT MODE (default)
+   - Boosted readability: secondary & muted are noticeably darker 
+   ══════════════════════════════════════════════════════════════════ */
+:root {
+  --bg-base:          #FFFFFF;
+  --bg-surface:       #FFFFFF;
+  --bg-surface-sub:   #F8F9FA;
+  --bg-surface-hover: #F1F3F5;
+  --bg-sidebar:       #FAFBFC;
+  --bg-input:         #FCFCFC;
+  --bg-nav:           #FFFFFF;
+
+  --text-primary:     #000000;
+  --text-secondary:   #374151;  /* was #6B7280 — now much more readable */
+  --text-muted:       #6B7280;  /* was #9CA3AF — now proper mid-gray */
+
+  --border-base:      #E5E7EB;
+  --border-light:     #F1F3F5;
+  --border-input:     #D1D5DB;
+
+  --btn-bg:           #000000;
+  --btn-text:         #FFFFFF;
+  --btn-hover:        #2D3139;
+
+  --scrollbar-thumb:  #D1D5DB;
+  --scrollbar-hover:  #9CA3AF;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CSS VARIABLES — DARK MODE
+   Pure black monochrome. Inverted buttons. 
+   ══════════════════════════════════════════════════════════════════ */
+.dark {
+  --bg-base:          #09090B;
+  --bg-surface:       #131316;
+  --bg-surface-sub:   #1C1C20;
+  --bg-surface-hover: #27272B;
+  --bg-sidebar:       #101013;
+  --bg-input:         #1A1A1E;
+  --bg-nav:           #101013;
+
+  --text-primary:     #FAFAFA;
+  --text-secondary:   #D4D4D8;
+  --text-muted:       #A1A1AA;
+
+  --border-base:      #3F3F46;
+  --border-light:     #2C2C33;
+  --border-input:     #4A4A52;
+
+  --btn-bg:           #FFFFFF;
+  --btn-text:         #000000;
+  --btn-hover:        #E4E4E7;
+
+  --scrollbar-thumb:  #3F3F46;
+  --scrollbar-hover:  #52525B;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BASE STYLES
+   ══════════════════════════════════════════════════════════════════ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.5;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   GLOBAL DARK MODE OVERRIDES
+   ──────────────────────────────────────────────────────────────────
+   These rules intercept ALL hardcoded Tailwind classes used across
+   every page/component, so dark mode works instantly without
+   touching individual files. 
+
+   Tailwind v4 generates class names like:
+     .bg-white  |  .bg-\[\#F8F9FA\]  |  .text-\[\#000000\]  etc.
+   We override these under .dark to swap to dark palette.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── Background overrides ──────────────────────────────────────── */
+
+/* White surfaces → dark surface */
+.dark .bg-white {
+  background-color: var(--bg-surface) !important;
+}
+
+/* Light gray surfaces → dark sub-surface */
+.dark .bg-\[\#F8F9FA\],
+.dark .bg-\[\#FAFBFC\] {
+  background-color: var(--bg-surface-sub) !important;
+}
+
+/* Hover states */
+.dark .bg-\[\#F1F3F5\],
+.dark .hover\:bg-\[\#F8F9FA\]:hover,
+.dark .hover\:bg-\[\#F1F3F5\]:hover,
+.dark .hover\:bg-\[\#F3F4F6\]:hover {
+  background-color: var(--bg-surface-hover) !important;
+}
+
+/* Input backgrounds */
+.dark .bg-\[\#FCFCFC\] {
+  background-color: var(--bg-input) !important;
+}
+
+/* Black backgrounds → white in dark (inverted buttons, active tabs) */
+.dark .bg-\[\#000000\] {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+/* Black button hover → lighter white */
+.dark .hover\:bg-\[\#2D3139\]:hover {
+  background-color: #E5E5E5 !important;
+  color: #000000 !important;
+}
+
+/* Line/bar backgrounds (progress bars, separators) */
+.dark .bg-\[\#E5E7EB\] {
+  background-color: #3F3F46 !important;
+}
+
+/* Disabled button bg */
+.dark .disabled\:bg-\[\#E5E7EB\]:disabled {
+  background-color: #27272B !important;
+}
+
+
+/* ── Text color overrides ──────────────────────────────────────── */
+
+/* Primary text: black → bright white */
+.dark .text-\[\#000000\] {
+  color: #FAFAFA !important;
+}
+
+/* Secondary text: mid-gray → very visible light gray */
+.dark .text-\[\#6B7280\],
+.dark .text-\[\#4B5563\],
+.dark .text-\[\#374151\] {
+  color: #D4D4D8 !important;
+}
+
+/* Muted text: light gray → clearly readable mid-gray */
+.dark .text-\[\#9CA3AF\],
+.dark .text-\[\#D1D5DB\] {
+  color: #A1A1AA !important;
+}
+
+/* Disabled text */
+.dark .disabled\:text-\[\#9CA3AF\]:disabled {
+  color: #71717A !important;
+}
+
+/* White text on inverted dark buttons → black */
+.dark .bg-\[\#000000\] .text-white,
+.dark .bg-\[\#000000\].text-white {
+  color: #000000 !important;
+}
+
+/* Hover text: black → white */
+.dark .hover\:text-\[\#000000\]:hover {
+  color: var(--text-primary) !important;
+}
+
+/* Placeholder text */
+.dark .placeholder\:text-\[\#6B7280\]::placeholder {
+  color: #71717A !important;
+}
+.dark .placeholder\:text-\[\#9CA3AF\]::placeholder {
+  color: #71717A !important;
+}
+
+
+/* ── Border overrides ──────────────────────────────────────────── */
+
+.dark .border-\[\#E5E7EB\],
+.dark .border-\[\#F1F3F5\] {
+  border-color: #3F3F46 !important;
+}
+
+.dark .border-\[\#D1D5DB\] {
+  border-color: #4A4A52 !important;
+}
+
+/* Black borders (active tabs, badges) → white */
+.dark .border-\[\#000000\] {
+  border-color: #FFFFFF !important;
+}
+
+/* Hover borders */
+.dark .hover\:border-\[\#9CA3AF\]:hover {
+  border-color: #71717A !important;
+}
+.dark .hover\:border-\[\#D1D5DB\]:hover {
+  border-color: #52525B !important;
+}
+
+/* Focus borders — keep accent blue but dim slightly */
+.dark .focus\:border-\[\#2563EB\]:focus {
+  border-color: #3B82F6 !important;
+}
+
+
+/* ── Ring / focus overrides ────────────────────────────────────── */
+
+.dark .focus\:ring-black\/10:focus {
+  --tw-ring-color: rgba(255, 255, 255, 0.15) !important;
+}
+.dark .focus\:ring-\[\#2563EB\]\/15:focus {
+  --tw-ring-color: rgba(59, 130, 246, 0.2) !important;
+}
+
+
+/* ── Semantic alert/badge backgrounds (keep but darken slightly) ── */
+
+/* Error backgrounds */
+.dark .bg-\[\#FEF2F2\] {
+  background-color: #1C1012 !important;
+}
+.dark .border-\[\#FECACA\] {
+  border-color: #7F1D1D !important;
+}
+.dark .text-\[\#DC2626\] {
+  color: #FCA5A5 !important;
+}
+.dark .bg-\[\#FEE2E2\] {
+  background-color: #261414 !important;
+}
+
+/* Success backgrounds */
+.dark .bg-\[\#F0FDF4\] {
+  background-color: #0F1D15 !important;
+}
+.dark .bg-\[\#DCFCE7\] {
+  background-color: #14261A !important;
+}
+.dark .border-\[\#BBF7D0\] {
+  border-color: #166534 !important;
+}
+.dark .text-\[\#16A34A\] {
+  color: #86EFAC !important;
+}
+
+/* Warning backgrounds */
+.dark .bg-\[\#FFFBEB\] {
+  background-color: #1C1A0E !important;
+}
+.dark .border-\[\#FDE68A\] {
+  border-color: #854D0E !important;
+}
+.dark .text-\[\#D97706\] {
+  color: #FCD34D !important;
+}
+
+/* Info backgrounds */
+.dark .bg-\[\#EFF6FF\] {
+  background-color: #0F1625 !important;
+}
+.dark .text-\[\#2563EB\] {
+  color: #93C5FD !important;
+}
+.dark .border-\[\#BFDBFE\] {
+  border-color: #1E40AF !important;
+}
+
+
+/* ── Shadow overrides (reduce shadow brightness in dark) ───────── */
+
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow-lg {
+  --tw-shadow-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+
+/* ── Backdrop/overlay overrides ────────────────────────────────── */
+
+.dark .bg-\[\#000000\]\/30 {
+  background-color: rgba(0, 0, 0, 0.60) !important;
+}
+.dark .bg-black\/20 {
+  background-color: rgba(0, 0, 0, 0.50) !important;
+}
+
+
+/* ── Table / interactive row hover ─────────────────────────────── */
+
+.dark tr:hover {
+  background-color: var(--bg-surface-hover) !important;
+}
+.dark thead tr:hover {
+  background-color: var(--bg-surface-sub) !important;
+}
+.dark thead th {
+  background-color: var(--bg-surface-sub) !important;
+  color: var(--text-muted) !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   LIGHT MODE READABILITY BOOSTERS
+   ──────────────────────────────────────────────────────────────────
+   The #9CA3AF and #6B7280 are too washed-out. Override them to
+   darker values for accessibility and visual clarity.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Boost ultra-light text from #9CA3AF → #6B7280 in light mode ONLY */
+:root:not(.dark) .text-\[\#9CA3AF\] {
+  color: #6B7280 !important;
+}
+
+/* Boost secondary text from #6B7280 → #4B5563 in light mode ONLY */
+:root:not(.dark) .text-\[\#6B7280\] {
+  color: #4B5563 !important;
+}
+
+/* Boost placeholder readability — light mode ONLY */
+:root:not(.dark) .placeholder\:text-\[\#6B7280\]::placeholder {
+  color: #6B7280 !important;
+}
+:root:not(.dark) .placeholder\:text-\[\#9CA3AF\]::placeholder {
+  color: #9CA3AF !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   SCROLLBAR
+   ══════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-hover);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   ANIMATIONS
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in        { animation: fade-in 0.3s ease-out; }
+.animate-slide-in-right { animation: slide-in-right 0.3s ease-out; }
+.animate-slide-in-left  { animation: slide-in-left 0.3s ease-out; }
+.animate-scale-in       { animation: scale-in 0.2s ease-out; }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   SELECTION
+   ══════════════════════════════════════════════════════════════════ */
+::selection {
+  background-color: #000000;
+  color: #FFFFFF;
+}
+
+.dark ::selection {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   UTILITIES
+   ══════════════════════════════════════════════════════════════════ */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   INPUT AUTOFILL (browser autofill breaks dark backgrounds)
+   ══════════════════════════════════════════════════════════════════ */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 60px var(--bg-input) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary) !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 60px #FCFCFC inset !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   MODAL / DIALOG — ensure dark mode covers modal backgrounds
+   ══════════════════════════════════════════════════════════════════ */
+.dark [class*="rounded-2xl"][class*="bg-white"],
+.dark [class*="rounded-xl"][class*="bg-white"],
+.dark [class*="rounded-3xl"][class*="bg-white"] {
+  background-color: var(--bg-surface) !important;
+}
+
+/* ── Divide / separator overrides ──────────────────────────────── */
+.dark .divide-\[\#F1F3F5\] > * {
+  border-color: var(--border-base) !important;
+}
+.dark .divide-\[\#E5E7EB\] > * {
+  border-color: var(--border-base) !important;
+}
+
+/* ── Select elements ───────────────────────────────────────────── */
+.dark select {
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-input) !important;
+}
+
+.dark select option {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ── Spinner — keep accent ring visible ────────────────────────── */
+.dark .border-t-\[\#2563EB\] {
+  border-top-color: #60A5FA !important;
+}

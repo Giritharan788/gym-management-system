@@ -133,6 +133,12 @@ const organizationSchema = new mongoose.Schema(
       index: true
     },
 
+    // Demo data protection flag
+    isDemo: {
+      type: Boolean,
+      default: false
+    },
+
     // Metadata (statistics)
     totalMembers: {
       type: Number,

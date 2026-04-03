@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import api from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
 import WorkoutPlanForm from './WorkoutPlanForm'
-import { Button, Badge, Card, PageHeader, ConfirmModal, LoadingState } from '../../components/ui'
+import { Card, Badge, Button, PageHeader, EmptyState, ConfirmModal, LoadingState } from '../../components/ui'
 import Pagination from '../../components/ui/Pagination'
 import { Plus, ChevronDown, ChevronUp } from 'lucide-react'
 
@@ -19,7 +19,6 @@ function WorkoutPage() {
   const [expandedPlanId, setExpandedPlanId] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null)
 
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1)
   const [pagination, setPagination] = useState({ totalPages: 1, totalPlans: 0 })
 
@@ -31,7 +30,6 @@ function WorkoutPage() {
     if (role !== 'member') fetchMembers()
   }, [filterMemberId, currentPage])
 
-  // Reset to page 1 when filter changes
   useEffect(() => {
     setCurrentPage(1)
   }, [filterMemberId])
@@ -46,7 +44,6 @@ function WorkoutPage() {
           setPlans(plan ? [plan] : [])
           setPagination({ totalPages: 1, totalPlans: plan ? 1 : 0 })
         } catch (err) {
-          // 404 means no plan assigned yet — that's OK, not an error
           if (err.response?.status === 404) {
             setPlans([])
             setPagination({ totalPages: 1, totalPlans: 0 })
@@ -67,7 +64,6 @@ function WorkoutPage() {
 
   const fetchMembers = async () => {
     try {
-      // Load all members for the dropdown filter
       const res = await api.get('/members', { params: { limit: 200 } })
       setMembers(res.data.data.members)
     } catch { console.error('Failed to load members') }
@@ -89,7 +85,7 @@ function WorkoutPage() {
   }
 
   if (loading) return <LoadingState message="Loading workout plans..." />
-  if (error) return <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl border border-red-200 font-medium">{error}</div>
+  if (error) return <div className="bg-[#F8F9FA] text-[#000000] text-sm px-4 py-3 rounded-xl border border-[#E5E7EB] font-medium">{error}</div>
 
   return (
     <div>
@@ -126,7 +122,7 @@ function WorkoutPage() {
           <select
             value={filterMemberId}
             onChange={e => setFilterMemberId(e.target.value)}
-            className="bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-800 font-medium focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+            className="bg-white border border-[#E5E7EB] rounded-xl px-3.5 py-2.5 text-sm text-[#000000] font-medium focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
           >
             <option value="">All Members</option>
             {members.map(m => <option key={m._id} value={m._id}>{m.userId?.name}</option>)}
@@ -137,7 +133,7 @@ function WorkoutPage() {
       <div className="space-y-3">
         {plans.length === 0 ? (
           <Card className="p-12 text-center">
-            <p className="text-zinc-600 text-sm font-medium">
+            <p className="text-[#6B7280] text-sm font-medium">
               {role === 'member' ? 'No workout plan assigned to you yet' : 'No workout plans found'}
             </p>
           </Card>
@@ -145,8 +141,8 @@ function WorkoutPage() {
           <Card key={plan._id} className="overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4">
               <div>
-                <h3 className="font-bold text-zinc-900 text-sm">{plan.planName}</h3>
-                <p className="text-xs text-zinc-600 font-medium mt-0.5">
+                <h3 className="font-bold text-[#000000] text-sm">{plan.planName}</h3>
+                <p className="text-xs text-[#6B7280] font-medium mt-0.5">
                   {role !== 'member' && `${plan.memberId?.userId?.name} · `}
                   {plan.days.length} day{plan.days.length !== 1 ? 's' : ''}
                 </p>
@@ -168,19 +164,19 @@ function WorkoutPage() {
             </div>
 
             {expandedPlanId === plan._id && (
-              <div className="border-t border-zinc-200 px-6 py-5 bg-zinc-50 space-y-3">
+              <div className="border-t border-[#E5E7EB] px-6 py-5 bg-[#F8F9FA] space-y-3">
                 {plan.days.map(day => (
-                  <div key={day.dayNumber} className="bg-white rounded-xl p-4 border border-zinc-200">
-                    <p className="text-xs font-bold text-zinc-600 uppercase tracking-wide mb-2">
+                  <div key={day.dayNumber} className="bg-white rounded-xl p-4 border border-[#E5E7EB]">
+                    <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wide mb-2">
                       Day {day.dayNumber} — {day.dayName}
                     </p>
-                    <p className="text-sm text-zinc-700 whitespace-pre-line leading-relaxed">{day.workout}</p>
+                    <p className="text-sm text-[#6B7280] whitespace-pre-line leading-relaxed">{day.workout}</p>
                   </div>
                 ))}
                 {plan.generalNotes && (
-                  <div className="bg-amber-50 rounded-xl p-4 border border-amber-200">
-                    <p className="text-xs font-bold text-amber-700 uppercase tracking-wide mb-1">General Notes</p>
-                    <p className="text-sm text-zinc-700">{plan.generalNotes}</p>
+                  <div className="bg-[#F8F9FA] rounded-xl p-4 border border-[#E5E7EB]">
+                    <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wide mb-1">General Notes</p>
+                    <p className="text-sm text-[#6B7280]">{plan.generalNotes}</p>
                   </div>
                 )}
               </div>
@@ -189,7 +185,6 @@ function WorkoutPage() {
         ))}
       </div>
 
-      {/* Pagination Controls */}
       {role !== 'member' && (
         <Pagination
           currentPage={currentPage}

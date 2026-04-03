@@ -14,10 +14,10 @@ function Toast({ message, type, onClose }) {
 
   return (
     <div
-      className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-medium transition-all duration-300 ${
+      className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-sm font-medium transition-all duration-300 ${
         type === 'success'
-          ? 'bg-emerald-600 text-white shadow-emerald-200'
-          : 'bg-red-600 text-white shadow-red-200'
+          ? 'bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]'
+          : 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]'
       }`}
     >
       {type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
@@ -29,21 +29,21 @@ function Toast({ message, type, onClose }) {
 // ── Warning Modal ───────────────────────────
 function SlugWarningModal({ newSlug, onConfirm, onCancel, loading }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/20 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in border border-[#E5E7EB]">
         <div className="flex items-start gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-            <AlertTriangle size={20} className="text-amber-600" />
+          <div className="w-10 h-10 rounded-full bg-[#FFFBEB] flex items-center justify-center flex-shrink-0">
+            <AlertTriangle size={20} className="text-[#D97706]" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-zinc-900">Change Gym Slug?</h3>
-            <p className="text-sm text-zinc-500 mt-1">
-              You are about to change your gym's login ID to <strong className="text-indigo-600 font-mono">/{newSlug}</strong>.
+            <h3 className="text-lg font-bold text-[#000000]">Change Gym Slug?</h3>
+            <p className="text-sm text-[#6B7280] mt-1">
+              You are about to change your gym's login ID to <strong className="text-[#000000] font-mono">/{newSlug}</strong>.
             </p>
           </div>
         </div>
 
-        <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-5 text-sm text-amber-700">
+        <div className="bg-[#F8F9FA] border border-[#E5E7EB] rounded-xl px-4 py-3 mb-5 text-sm text-[#6B7280]">
           <strong>⚠️ Important:</strong> All your trainers and staff will need to use the
           new slug <strong className="font-mono">{newSlug}</strong> when logging in. Make sure to
           notify everyone before making this change.
@@ -52,14 +52,14 @@ function SlugWarningModal({ newSlug, onConfirm, onCancel, loading }) {
         <div className="flex gap-3">
           <button
             onClick={onCancel}
-            className="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium py-2.5 rounded-xl text-sm transition-all"
+            className="flex-1 bg-white border border-[#E5E7EB] hover:bg-[#F8F9FA] text-[#6B7280] font-semibold py-2.5 rounded-xl text-sm transition-all"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-medium py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            className="flex-1 bg-[#000000] text-white border border-[#000000] hover:bg-[#2D3139]  font-semibold py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
             Confirm Change
@@ -178,11 +178,12 @@ export default function OrganizationSettings() {
   )
 
   const slugIsValid = slug === originalSlug || slugStatus === 'available'
+  const inputClass = "w-full bg-[#FCFCFC] border border-[#D1D5DB] hover:border-[#9CA3AF] rounded-xl px-4 py-2.5 text-sm text-[#000000] placeholder:text-[#6B7280] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all font-medium"
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 size={32} className="animate-spin text-indigo-500" />
+        <Loader2 size={32} className="animate-spin text-[#2563EB]" />
       </div>
     )
   }
@@ -205,61 +206,61 @@ export default function OrganizationSettings() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center">
-            <Building2 size={20} className="text-indigo-600" />
+          <div className="w-10 h-10 rounded-xl bg-[#000000] text-white border border-[#000000] flex items-center justify-center shadow-sm">
+            <Building2 size={20} className="text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">Organization Settings</h1>
-            <p className="text-sm text-zinc-500">Manage your gym's identity and configuration</p>
+            <h1 className="text-2xl font-black text-[#000000] tracking-tight">Organization Settings</h1>
+            <p className="text-sm font-medium text-[#6B7280]">Manage your gym's identity and configuration</p>
           </div>
         </div>
       </div>
 
       {/* Settings form */}
-      <div className="bg-white border border-zinc-200 rounded-2xl shadow-sm">
+      <div className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm overflow-hidden">
         <div className="p-6 space-y-5">
           {/* Gym Name */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-zinc-500 uppercase tracking-wide">
+            <label className="text-xs font-bold text-[#6B7280] uppercase tracking-wide">
               Gym Name
             </label>
             <input
               type="text"
               value={gymName}
               onChange={(e) => setGymName(e.target.value)}
-              className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+              className={inputClass}
             />
           </div>
 
           {/* Slug */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-zinc-500 uppercase tracking-wide">
+            <label className="text-xs font-bold text-[#6B7280] uppercase tracking-wide">
               Gym Slug (Login ID)
             </label>
             <div className="relative">
-              <span className="absolute left-4 top-2.5 text-zinc-400 text-sm">/</span>
+              <span className="absolute left-4 top-2.5 text-[#6B7280] text-sm font-mono">/</span>
               <input
                 type="text"
                 value={slug}
                 onChange={(e) => handleSlugChange(e.target.value)}
-                className="w-full bg-zinc-50 border border-zinc-200 rounded-xl pl-8 pr-10 py-2.5 text-sm text-zinc-900 font-mono focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+                className={`${inputClass} pl-8 pr-10 font-mono`}
               />
               {slug !== originalSlug && (
                 <div className="absolute right-3.5 top-2.5">
-                  {slugStatus === 'checking' && <Loader2 size={16} className="text-zinc-400 animate-spin" />}
-                  {slugStatus === 'available' && <CheckCircle2 size={16} className="text-emerald-500" />}
-                  {slugStatus === 'taken' && <AlertCircle size={16} className="text-red-500" />}
+                  {slugStatus === 'checking' && <Loader2 size={16} className="text-[#2563EB] animate-spin" />}
+                  {slugStatus === 'available' && <CheckCircle2 size={16} className="text-[#16A34A]" />}
+                  {slugStatus === 'taken' && <AlertCircle size={16} className="text-[#DC2626]" />}
                 </div>
               )}
             </div>
             {slug !== originalSlug && (
-              <p className="text-xs">
-                {slugStatus === 'available' && <span className="text-emerald-600">✓ This slug is available</span>}
-                {slugStatus === 'taken' && <span className="text-red-500">✗ This slug is already taken</span>}
+              <p className="text-xs font-semibold">
+                {slugStatus === 'available' && <span className="text-[#16A34A]">✓ This slug is available</span>}
+                {slugStatus === 'taken' && <span className="text-[#DC2626]">✗ This slug is already taken</span>}
               </p>
             )}
             {slug === originalSlug && (
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-[#6B7280] font-medium">
                 Your staff uses this to log in. Changing it requires notifying everyone.
               </p>
             )}
@@ -267,48 +268,48 @@ export default function OrganizationSettings() {
 
           {/* Owner Name */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-zinc-500 uppercase tracking-wide">
+            <label className="text-xs font-bold text-[#6B7280] uppercase tracking-wide">
               Owner Name
             </label>
             <input
               type="text"
               value={ownerName}
               onChange={(e) => setOwnerName(e.target.value)}
-              className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+              className={inputClass}
             />
           </div>
 
           {/* Phone */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-zinc-500 uppercase tracking-wide">
+            <label className="text-xs font-bold text-[#6B7280] uppercase tracking-wide">
               Phone
             </label>
             <input
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+              className={inputClass}
             />
           </div>
 
           {/* Read-only info */}
-          <div className="bg-zinc-50 border border-zinc-100 rounded-xl p-4 space-y-2">
-            <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide mb-2">Organization Info</p>
+          <div className="bg-[#F8F9FA] border border-[#E5E7EB] rounded-xl p-4 space-y-2 mt-4">
+            <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wide mb-2">Organization Info</p>
             <div className="flex justify-between text-sm">
-              <span className="text-zinc-500">Email</span>
-              <span className="text-zinc-900 font-medium">{org?.email}</span>
+              <span className="text-[#6B7280] font-medium">Email</span>
+              <span className="text-[#000000] font-bold">{org?.email}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-zinc-500">Total Members</span>
-              <span className="text-zinc-900 font-medium">{org?.totalMembers}</span>
+              <span className="text-[#6B7280] font-medium">Total Members</span>
+              <span className="text-[#000000] font-bold">{org?.totalMembers}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-zinc-500">Total Trainers</span>
-              <span className="text-zinc-900 font-medium">{org?.totalTrainers}</span>
+              <span className="text-[#6B7280] font-medium">Total Trainers</span>
+              <span className="text-[#000000] font-bold">{org?.totalTrainers}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-zinc-500">Created</span>
-              <span className="text-zinc-900 font-medium">
+              <span className="text-[#6B7280] font-medium">Created</span>
+              <span className="text-[#000000] font-bold">
                 {org?.createdAt ? new Date(org.createdAt).toLocaleDateString() : '—'}
               </span>
             </div>
@@ -316,17 +317,17 @@ export default function OrganizationSettings() {
         </div>
 
         {/* Footer with save button */}
-        <div className="border-t border-zinc-100 px-6 py-4 flex items-center justify-end gap-3">
+        <div className="border-t border-[#E5E7EB] bg-[#F8F9FA] px-6 py-4 flex items-center justify-end gap-3">
           {hasChanges && (
-            <span className="text-xs text-amber-600 flex items-center gap-1 mr-auto">
-              <AlertCircle size={12} />
-              You have unsaved changes
+            <span className="text-xs text-[#6B7280] font-semibold flex items-center gap-1 mr-auto">
+              <AlertCircle size={12} className="text-[#D97706]" />
+              Unsaved changes
             </span>
           )}
           <button
             onClick={handleSave}
             disabled={!hasChanges || saving || (slug !== originalSlug && !slugIsValid)}
-            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-zinc-200 disabled:text-zinc-400 text-white font-medium px-6 py-2.5 rounded-xl text-sm transition-all duration-200 active:scale-[0.98] flex items-center gap-2"
+            className="bg-[#000000] text-white border border-[#000000] hover:bg-[#2D3139] disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF]  font-semibold flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm transition-all duration-200 active:scale-[0.98]"
           >
             {saving ? (
               <>

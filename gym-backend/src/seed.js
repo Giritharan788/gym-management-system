@@ -16,6 +16,7 @@ const ProgressLog = require('./models/ProgressLog');
 const WorkoutPlan = require('./models/WorkoutPlan');
 const DietPlan = require('./models/DietPlan');
 const Announcement = require('./models/Announcement');
+const SuperAdmin = require('./models/SuperAdmin');
 
 // ── Config ──────────────────────────────────
 const PASSWORD = 'Password@123';
@@ -125,9 +126,20 @@ async function seed() {
       WorkoutPlan.deleteMany({}),
       DietPlan.deleteMany({}),
       Announcement.deleteMany({}),
+      SuperAdmin.deleteMany({}),
       mongoose.connection.collection('messages').deleteMany({}).catch(() => {}),
     ]);
     console.log('✅ All collections cleared.\n');
+
+    // ── Step 1b: Create Super Admin ──────────
+    console.log('🛡️  Creating platform super admin...');
+    const superAdminPw = await bcrypt.hash(PASSWORD, 12);
+    const superAdmin = await SuperAdmin.create({
+      name: 'Platform Admin',
+      email: 'superadmin@gymmanager.com',
+      password: superAdminPw,
+    });
+    console.log(`✅ Super Admin: ${superAdmin.email}\n`);
 
     // ── Step 2: Create Organization ──────────
     console.log('🏢 Creating organization...');
@@ -146,6 +158,7 @@ async function seed() {
       },
       totalMembers: TOTAL_MEMBERS,
       totalTrainers: TOTAL_TRAINERS,
+      isDemo: true,
     });
     console.log(`✅ Organization created: ${org.gymName} (${org._id})\n`);
 
@@ -158,6 +171,7 @@ async function seed() {
       password: hashedPw,
       role: 'admin',
       orgId: org._id,
+      isDemo: true,
     });
     console.log(`✅ Admin: ${adminUser.email}\n`);
 
@@ -173,6 +187,7 @@ async function seed() {
         password: hashedPw,
         role: 'trainer',
         orgId: org._id,
+        isDemo: true,
       });
       const profile = await Trainer.create({
         userId: user._id,
@@ -224,6 +239,7 @@ async function seed() {
         password: hashedPw,
         role: 'member',
         orgId: org._id,
+        isDemo: true,
       });
 
       const initialWeight = round1(rand(550, 950) / 10); // 55-95 kg
@@ -440,6 +456,11 @@ async function seed() {
     console.log('='.repeat(70));
     console.log('');
 
+    console.log('  🛡️  SUPER ADMIN (Platform)');
+    console.log(`     Email: ${superAdmin.email}`);
+    console.log(`     Login at: /platform/login`);
+    console.log('');
+
     console.log('  👑 ADMIN');
     console.log(`     Email: admin@ironfitness.com`);
     console.log('');
@@ -462,10 +483,11 @@ async function seed() {
 
     console.log('🎉 Seed completed successfully!');
     console.log(`   📊 Summary:`);
-    console.log(`   • 1 Organization`);
-    console.log(`   • 1 Admin`);
-    console.log(`   • ${TOTAL_TRAINERS} Trainers`);
-    console.log(`   • ${TOTAL_MEMBERS} Members`);
+    console.log(`   • 1 Super Admin (platform)`);
+    console.log(`   • 1 Organization (isDemo: true)`);
+    console.log(`   • 1 Admin (isDemo: true)`);
+    console.log(`   • ${TOTAL_TRAINERS} Trainers (isDemo: true)`);
+    console.log(`   • ${TOTAL_MEMBERS} Members (isDemo: true)`);
     console.log(`   • ${attendanceDocs.length} Attendance records`);
     console.log(`   • ${progressDocs.length} Progress logs`);
     console.log(`   • ${workoutDocs.length} Workout plans`);

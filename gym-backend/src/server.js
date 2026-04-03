@@ -16,8 +16,10 @@ const dietplanRoutes = require('./routes/dietplan.routes');
 const announcementRoutes = require('./routes/announcement.routes');
 const organizationRoutes = require('./routes/organization.routes');
 const otpRoutes = require('./routes/otp.routes');
+const platformRoutes = require('./routes/platform.routes');
 
 const errorHandler = require('./middleware/errorHandler')
+const demoProtection = require('./middleware/demoProtection')
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -81,7 +83,10 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// loginLimiter ONLY on login and register
+// Demo data protection — runs before all API routes
+// Checks req.user which is set by authenticate middleware per route
+app.use('/api', demoProtection)
+
 app.use('/api/auth/login',    loginLimiter, authRoutes)
 app.use('/api/auth/register', loginLimiter, authRoutes)
 app.use('/api/auth',          authRoutes)
@@ -95,6 +100,7 @@ app.use('/api/diet-plans',    apiLimiter,   dietplanRoutes)
 app.use('/api/announcements', apiLimiter,   announcementRoutes)
 app.use('/api/organizations', apiLimiter,   organizationRoutes)
 app.use('/api/otp',          apiLimiter,   otpRoutes)
+app.use('/api/platform',     apiLimiter,   platformRoutes)
 
 
 app.use((req, res, next) => {

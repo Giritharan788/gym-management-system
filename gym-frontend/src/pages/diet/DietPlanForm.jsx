@@ -98,7 +98,6 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
           <Input label="Plan Name" value={planName} onChange={e => setPlanName(e.target.value)} required placeholder="e.g. Weight Loss Diet" />
         </div>
 
-        {/* Diet Type Selector */}
         <Select label="Diet Type" name="dietType" value={dietType} onChange={e => setDietType(e.target.value)} required>
           <option value="">Select diet type</option>
           <option value="veg">🥬 Vegetarian</option>
@@ -107,13 +106,13 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
 
         {/* Template Buttons */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-zinc-500 uppercase">Load Template:</span>
+          <span className="text-xs font-bold text-[#6B7280] uppercase">Load Template:</span>
           <button type="button" onClick={() => loadTemplate(VEG_TEMPLATE, 'veg')}
-            className="text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-all">
+            className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] text-[#000000] hover:bg-[#F0FDF4] transition-all">
             🥬 Vegetarian
           </button>
           <button type="button" onClick={() => loadTemplate(NONVEG_TEMPLATE, 'nonveg')}
-            className="text-xs font-semibold px-3 py-1.5 rounded-full border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition-all">
+            className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] text-[#000000] hover:bg-[#FEF2F2] transition-all">
             🍗 Non-Vegetarian
           </button>
         </div>
@@ -127,8 +126,8 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
               onClick={() => setActiveDay(day.dayNumber)}
               className={`px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                 activeDay === day.dayNumber
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                  ? 'bg-[#000000] text-white border border-[#000000] '
+                  : 'bg-[#F8F9FA] text-[#6B7280] hover:bg-[#F1F3F5]'
               }`}
             >
               {day.dayName.substring(0, 3)}
@@ -138,8 +137,8 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
 
         {/* Active Day's Meals */}
         {currentDay && (
-          <div className="space-y-3 bg-zinc-50 rounded-xl p-4 border border-zinc-200">
-            <p className="text-xs font-bold text-zinc-500 uppercase">
+          <div className="space-y-3 bg-[#F8F9FA] rounded-xl p-4 border border-[#E5E7EB]">
+            <p className="text-xs font-bold text-[#6B7280] uppercase">
               Day {currentDay.dayNumber} — {currentDay.dayName}
             </p>
             {[

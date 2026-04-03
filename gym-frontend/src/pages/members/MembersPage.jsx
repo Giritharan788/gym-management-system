@@ -107,7 +107,7 @@ function MembersPage() {
   if (loading) return <LoadingState message="Loading members..." />;
   if (error)
     return (
-      <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl border border-red-200 font-medium">
+      <div className="bg-[#F8F9FA] text-[#000000] text-sm px-4 py-3 rounded-xl border border-[#E5E7EB] font-medium">
         {error}
       </div>
     );
@@ -147,14 +147,14 @@ function MembersPage() {
       <div className="relative mb-5 max-w-sm">
         <Search
           size={14}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
         />
         <input
           type="text"
           placeholder="Search by name or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full bg-white border border-zinc-300 rounded-xl pl-9 pr-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+          className="w-full bg-white border border-[#E5E7EB] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#000000] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
         />
       </div>
 
@@ -175,23 +175,23 @@ function MembersPage() {
           <EmptyState message="No members found" />
         ) : (
           filtered.map((member) => (
-            <tr key={member._id} className="hover:bg-zinc-50 transition-colors">
-              <td className="px-6 py-4 font-semibold text-zinc-900 text-sm">
+            <tr key={member._id} className="hover:bg-[#F8F9FA] transition-colors">
+              <td className="px-6 py-4 font-semibold text-[#000000] text-sm">
                 {member.userId?.name}
               </td>
-              <td className="px-6 py-4 text-zinc-600 text-sm">
+              <td className="px-6 py-4 text-[#6B7280] text-sm">
                 {member.userId?.email}
               </td>
               <td className="px-6 py-4">
                 {member.memberCode ? (
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-black tracking-widest border border-indigo-100">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#000000] text-white text-sm font-black tracking-widest">
                     {member.memberCode}
                   </span>
                 ) : (
-                  <span className="text-zinc-400 text-xs font-medium">—</span>
+                  <span className="text-[#9CA3AF] text-xs font-medium">—</span>
                 )}
               </td>
-              <td className="px-6 py-4 text-zinc-700 text-sm capitalize font-medium">
+              <td className="px-6 py-4 text-[#6B7280] text-sm capitalize font-medium">
                 {member.membershipType}
               </td>
               <td className="px-6 py-4">
@@ -199,7 +199,7 @@ function MembersPage() {
                   {member.membershipStatus}
                 </Badge>
               </td>
-              <td className="px-6 py-4 text-zinc-600 text-sm font-medium">
+              <td className="px-6 py-4 text-[#6B7280] text-sm font-medium">
                 {new Date(member.subscriptionEnd).toLocaleDateString("en-GB")}
               </td>
               {isAdmin && (
@@ -211,7 +211,7 @@ function MembersPage() {
                       ""
                     }
                     onChange={(e) => handleAssign(member._id, e.target.value)}
-                    className="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-800 font-medium focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+                    className="bg-white border border-[#E5E7EB] rounded-lg px-2.5 py-1.5 text-xs text-[#000000] font-medium focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
                   >
                     <option value="">Unassigned</option>
                     {trainers.map((t) => (

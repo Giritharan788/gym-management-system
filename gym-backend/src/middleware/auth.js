@@ -65,7 +65,8 @@ const authenticate = async (req, res, next) => {
     req.user = {
       userId: decoded.userId,
       role: decoded.role,
-      orgId: decoded.orgId
+      orgId: decoded.orgId,
+      isDemo: decoded.isDemo || false
     };
 
     // 8. Continue to next middleware or route handler

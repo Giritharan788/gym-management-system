@@ -4,9 +4,9 @@ import { Badge } from './ui'
 import { Megaphone } from 'lucide-react'
 
 const PRIORITY_STYLES = {
-  urgent: { bg: 'bg-red-50', border: 'border-red-200', title: 'text-red-800', text: 'text-red-700', badge: 'danger' },
-  important: { bg: 'bg-amber-50', border: 'border-amber-200', title: 'text-amber-800', text: 'text-amber-700', badge: 'warning' },
-  normal: { bg: 'bg-blue-50', border: 'border-blue-200', title: 'text-blue-800', text: 'text-blue-700', badge: 'info' }
+  urgent: { bg: 'bg-[#FEF2F2]', border: 'border-[#FECACA] border-l-4 border-l-[#DC2626]', title: 'text-[#DC2626]', text: 'text-[#000000]', badge: 'danger' },
+  important: { bg: 'bg-[#FFFBEB]', border: 'border-[#FDE68A] border-l-4 border-l-[#D97706]', title: 'text-[#D97706]', text: 'text-[#000000]', badge: 'warning' },
+  normal: { bg: 'bg-[#F8F9FA]', border: 'border-[#E5E7EB]', title: 'text-[#000000]', text: 'text-[#6B7280]', badge: 'info' }
 }
 
 function AnnouncementFeed() {
@@ -34,8 +34,8 @@ function AnnouncementFeed() {
   return (
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-4">
-        <Megaphone size={16} className="text-zinc-500" />
-        <h2 className="text-sm font-bold text-zinc-800 uppercase tracking-wider">Announcements</h2>
+        <Megaphone size={16} className="text-[#6B7280]" />
+        <h2 className="text-sm font-bold text-[#000000] uppercase tracking-wider">Announcements</h2>
       </div>
       <div className="space-y-3">
         {sorted.map(a => {
@@ -49,7 +49,7 @@ function AnnouncementFeed() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {a.priority !== 'normal' && <Badge variant={style.badge}>{a.priority}</Badge>}
-                  <span className="text-xs text-zinc-400 font-medium">
+                  <span className="text-xs text-[#6B7280] font-medium">
                     {new Date(a.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
                   </span>
                 </div>

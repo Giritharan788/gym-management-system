@@ -64,6 +64,8 @@ function WorkoutPlanForm({ onClose, onSuccess, editData, members }) {
     } finally { setLoading(false) }
   }
 
+  const inputClass = "w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#000000] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
+
   return (
     <FormModal title={editData ? 'Edit Workout Plan' : 'Create Workout Plan'} onClose={onClose} wide>
       {error && <ErrorBanner message={error} />}
@@ -80,20 +82,20 @@ function WorkoutPlanForm({ onClose, onSuccess, editData, members }) {
 
         <div>
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Workout Days</p>
+            <p className="text-xs font-medium text-[#6B7280] uppercase tracking-wide">Workout Days</p>
             {formData.days.length < 7 && (
-              <button type="button" onClick={addDay} className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
+              <button type="button" onClick={addDay} className="flex items-center gap-1 text-xs font-medium text-[#000000] hover:text-[#6B7280] transition-colors">
                 <Plus size={12} /> Add Day
               </button>
             )}
           </div>
           <div className="space-y-3">
             {formData.days.map((day, index) => (
-              <div key={index} className="bg-zinc-50 rounded-xl p-4 border border-zinc-200">
+              <div key={index} className="bg-[#F8F9FA] rounded-xl p-4 border border-[#E5E7EB]">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Day {day.dayNumber}</span>
+                  <span className="text-xs font-bold text-[#6B7280] uppercase tracking-widest">Day {day.dayNumber}</span>
                   {formData.days.length > 1 && (
-                    <button type="button" onClick={() => removeDay(index)} className="text-zinc-300 hover:text-red-400 transition-colors">
+                    <button type="button" onClick={() => removeDay(index)} className="text-[#6B7280] hover:text-[#000000] transition-colors">
                       <Trash2 size={13} />
                     </button>
                   )}
@@ -105,7 +107,7 @@ function WorkoutPlanForm({ onClose, onSuccess, editData, members }) {
                     onChange={e => setDay(index, 'dayName', e.target.value)}
                     required
                     placeholder="e.g. Chest & Triceps"
-                    className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-sm placeholder:text-zinc-400 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+                    className={inputClass}
                   />
                   <textarea
                     value={day.workout}
@@ -113,7 +115,7 @@ function WorkoutPlanForm({ onClose, onSuccess, editData, members }) {
                     required
                     rows={3}
                     placeholder="e.g. Bench Press 4x10, Tricep Dips 3x12..."
-                    className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-sm placeholder:text-zinc-400 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all resize-none"
+                    className={`${inputClass} resize-none`}
                   />
                 </div>
               </div>
