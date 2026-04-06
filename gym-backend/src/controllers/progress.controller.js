@@ -5,6 +5,10 @@
 // Import required modules
 const ProgressLog = require('../models/ProgressLog');
 const Member = require('../models/Member');
+const User = require('../models/User');
+const Organization = require('../models/Organization');
+const { sendProgressLogEmail } = require('../utils/emailService');
+const { sendProgressLogPush } = require('../utils/pushService');
 
 
 // ============================================
@@ -92,6 +96,37 @@ const createProgressLog = async (req, res) => {
         }
       })
       .populate('trainerId', 'name');
+
+    // 7. Notify assigned trainer when a MEMBER logs progress
+    if (userRole === 'member' && member.assignedTrainerId) {
+      const memberName = populatedLog.memberId?.userId?.name || 'A member';
+      const logDate = progressLog.date;
+
+      // Fire-and-forget: email + push to trainer
+      (async () => {
+        try {
+          const [trainerUser, org] = await Promise.all([
+            User.findById(member.assignedTrainerId).select('name email'),
+            Organization.findById(orgId).select('gymName')
+          ]);
+
+          if (trainerUser?.email) {
+            await sendProgressLogEmail(trainerUser.email, {
+              trainerName: trainerUser.name || 'Trainer',
+              memberName,
+              weight,
+              date: logDate,
+              gymName: org?.gymName || 'Your Gym'
+            });
+          }
+        } catch (emailErr) {
+          console.error('Progress log email notification error:', emailErr.message);
+        }
+      })();
+
+      // Push notification to trainer
+      sendProgressLogPush(member.assignedTrainerId, { memberName, weight });
+    }
 
     res.status(201).json({
       status: 'success',

@@ -4,6 +4,9 @@
 
 const DietPlan = require('../models/DietPlan');
 const Member = require('../models/Member');
+const Organization = require('../models/Organization');
+const { sendDietPlanEmail } = require('../utils/emailService');
+const { sendDietPlanPush } = require('../utils/pushService');
 
 // CREATE
 const createDietPlan = async (req, res) => {
@@ -41,6 +44,37 @@ const createDietPlan = async (req, res) => {
     const populated = await DietPlan.findById(plan._id)
       .populate({ path: 'memberId', populate: { path: 'userId', select: 'name email' } })
       .populate('trainerId', 'name email');
+
+    // Fire-and-forget: email the assigned member
+    (async () => {
+      try {
+        const memberEmail = populated.memberId?.userId?.email;
+        const memberName = populated.memberId?.userId?.name;
+        const trainerName = populated.trainerId?.name;
+        if (memberEmail) {
+          const org = await Organization.findById(orgId).select('gymName');
+          await sendDietPlanEmail(memberEmail, {
+            memberName: memberName || 'Member',
+            planName,
+            dietType,
+            trainerName: trainerName || 'Your Trainer',
+            gymName: org?.gymName || 'Your Gym'
+          });
+        }
+      } catch (emailErr) {
+        console.error('Diet plan email notification error:', emailErr.message);
+      }
+    })();
+
+    // Fire-and-forget: push notification to the member
+    const memberUserId = populated.memberId?.userId?._id;
+    if (memberUserId) {
+      sendDietPlanPush(memberUserId, {
+        planName,
+        dietType,
+        trainerName: populated.trainerId?.name || 'Your Trainer'
+      });
+    }
 
     res.status(201).json({ status: 'success', message: 'Diet plan created', data: { plan: populated } });
   } catch (error) {

@@ -6,6 +6,9 @@
 const WorkoutPlan = require('../models/WorkoutPlan');
 const Member = require('../models/Member');
 const Trainer = require('../models/Trainer');
+const Organization = require('../models/Organization');
+const { sendWorkoutPlanEmail } = require('../utils/emailService');
+const { sendWorkoutPlanPush } = require('../utils/pushService');
 
 
 // ============================================
@@ -110,6 +113,37 @@ const createWorkoutPlan = async (req, res) => {
         }
       })
       .populate('trainerId', 'name email');
+
+    // Fire-and-forget: email the assigned member
+    (async () => {
+      try {
+        const memberEmail = populatedPlan.memberId?.userId?.email;
+        const memberName = populatedPlan.memberId?.userId?.name;
+        const trainerName = populatedPlan.trainerId?.name;
+        if (memberEmail) {
+          const org = await Organization.findById(orgId).select('gymName');
+          await sendWorkoutPlanEmail(memberEmail, {
+            memberName: memberName || 'Member',
+            planName,
+            totalDays: days.length,
+            trainerName: trainerName || 'Your Trainer',
+            gymName: org?.gymName || 'Your Gym'
+          });
+        }
+      } catch (emailErr) {
+        console.error('Workout plan email notification error:', emailErr.message);
+      }
+    })();
+
+    // Fire-and-forget: push notification to the member
+    const memberUserId = populatedPlan.memberId?.userId?._id;
+    if (memberUserId) {
+      sendWorkoutPlanPush(memberUserId, {
+        planName,
+        totalDays: days.length,
+        trainerName: populatedPlan.trainerId?.name || 'Your Trainer'
+      });
+    }
 
     res.status(201).json({
       status: 'success',

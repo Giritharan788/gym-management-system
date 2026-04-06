@@ -3,6 +3,10 @@
 // ============================================
 
 const Announcement = require('../models/Announcement');
+const User = require('../models/User');
+const Organization = require('../models/Organization');
+const { sendAnnouncementEmail } = require('../utils/emailService');
+const { sendAnnouncementPush } = require('../utils/pushService');
 
 // CREATE (Admin only)
 const createAnnouncement = async (req, res) => {
@@ -23,6 +27,31 @@ const createAnnouncement = async (req, res) => {
 
     const populated = await Announcement.findById(announcement._id)
       .populate('createdBy', 'name');
+
+    // Fire-and-forget: email all non-admin users in this org
+    (async () => {
+      try {
+        const [users, org] = await Promise.all([
+          User.find({ orgId, isActive: true, role: { $ne: 'admin' } }).select('email'),
+          Organization.findById(orgId).select('gymName')
+        ]);
+
+        const emails = users.map(u => u.email).filter(Boolean);
+        if (emails.length > 0) {
+          await sendAnnouncementEmail(emails, {
+            title,
+            content,
+            priority: priority || 'normal',
+            gymName: org?.gymName || 'Your Gym'
+          });
+        }
+      } catch (emailErr) {
+        console.error('Announcement email notification error:', emailErr.message);
+      }
+    })();
+
+    // Fire-and-forget: push notification to all non-admin users
+    sendAnnouncementPush(orgId, { title, content, priority: priority || 'normal' });
 
     res.status(201).json({ status: 'success', message: 'Announcement created', data: { announcement: populated } });
   } catch (error) {

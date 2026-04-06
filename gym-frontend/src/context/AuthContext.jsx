@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react'
+import OneSignal from 'react-onesignal'
 
 const AuthContext = createContext(null)
 
@@ -14,6 +15,17 @@ export function AuthProvider({ children }) {
     setToken(accessToken)
     localStorage.setItem('accessToken', accessToken)
     localStorage.setItem('user', JSON.stringify(userData))
+
+    // Link browser to this user for push notifications
+    try {
+      OneSignal.login(userData.userId || userData._id)
+      OneSignal.User.addTags({
+        orgId: userData.orgId,
+        role: userData.role
+      })
+    } catch (err) {
+      console.warn('OneSignal login error:', err)
+    }
   }
 
   const logout = () => {
@@ -21,6 +33,13 @@ export function AuthProvider({ children }) {
     setToken(null)
     localStorage.removeItem('accessToken')
     localStorage.removeItem('user')
+
+    // Detach browser from user
+    try {
+      OneSignal.logout()
+    } catch (err) {
+      console.warn('OneSignal logout error:', err)
+    }
   }
 
   return (
