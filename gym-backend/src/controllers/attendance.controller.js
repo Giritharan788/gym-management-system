@@ -94,7 +94,7 @@ const checkInMember = async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({ status: 'error', message: 'Member already checked in today' });
     }
-    res.status(500).json({ status: 'error', message: 'Failed to check in member', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to check in member' });
   }
 };
 
@@ -143,7 +143,7 @@ const checkOutMember = async (req, res) => {
 
   } catch (error) {
     console.error('Check-out error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to check out member', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to check out member' });
   }
 };
 
@@ -189,7 +189,7 @@ const getTodayAttendance = async (req, res) => {
 
   } catch (error) {
     console.error('Get today attendance error:', error);
-    res.status(500).json({ status: 'error', message: "Failed to retrieve today's attendance", error: error.message });
+    res.status(500).json({ status: 'error', message: "Failed to retrieve today's attendance" });
   }
 };
 
@@ -210,7 +210,7 @@ const getCurrentlyInGym = async (req, res) => {
 
   } catch (error) {
     console.error('Get currently in gym error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve current members', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve current members' });
   }
 };
 
@@ -282,7 +282,7 @@ const getAllAttendance = async (req, res) => {
 
   } catch (error) {
     console.error('Get all attendance error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve attendance records', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve attendance records' });
   }
 };
 
@@ -329,7 +329,7 @@ const getMemberAttendance = async (req, res) => {
 
   } catch (error) {
     console.error('Get member attendance error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve member attendance', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve member attendance' });
   }
 };
 
@@ -366,7 +366,7 @@ const getMyAttendance = async (req, res) => {
 
   } catch (error) {
     console.error('Get my attendance error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve your attendance', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve your attendance' });
   }
 };
 
@@ -394,7 +394,7 @@ const getAttendanceStats = async (req, res) => {
 
   } catch (error) {
     console.error('Get attendance stats error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve attendance statistics', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve attendance statistics' });
   }
 };
 
@@ -415,13 +415,16 @@ const searchMemberForCheckIn = async (req, res) => {
       });
     }
 
+    // Sanitize input: escape special regex characters to prevent ReDoS / NoSQL Regex Injection
+    const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
     const users = await User.find({
       orgId,
       role: 'member',
       isActive: true,
       $or: [
-        { name: { $regex: query, $options: 'i' } },
-        { email: { $regex: query, $options: 'i' } }
+        { name: { $regex: safeQuery, $options: 'i' } },
+        { email: { $regex: safeQuery, $options: 'i' } }
       ]
     }).limit(10);
 
@@ -451,8 +454,7 @@ const searchMemberForCheckIn = async (req, res) => {
     console.error('Search member error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to search members',
-      error: error.message
+      message: 'Failed to search members'
     });
   }
 };
@@ -587,8 +589,7 @@ const kioskCheckInOut = async (req, res) => {
     }
     res.status(500).json({
       status: 'error',
-      message: 'Something went wrong. Please try again.',
-      error: error.message
+      message: 'Something went wrong. Please try again.'
     });
   }
 };

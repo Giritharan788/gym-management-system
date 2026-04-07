@@ -238,9 +238,13 @@ function ProgressPage() {
                       }`}
                     >
                       {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                      {measurements ? `${measurements.length} measurements` : ''}
-                      {measurements && hasNotes ? ' + note' : ''}
-                      {!measurements && hasNotes ? 'View note' : ''}
+                      {(() => {
+                        const parts = [];
+                        if (measurements) parts.push(`${measurements.length} measurements`);
+                        if (hasNotes) parts.push('note');
+                        if (hasTrainerNotes) parts.push('feedback');
+                        return parts.join(' + ');
+                      })()}
                     </button>
                   ) : (
                     <span className="text-[#6B7280] text-xs">No details</span>
@@ -328,7 +332,7 @@ function ProgressPage() {
 
                         {hasTrainerNotes && (
                           <div>
-                            <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-3">
+                            <p className="text-xs pt-5 font-bold text-[#6B7280] uppercase tracking-wider mb-3">
                               Trainer's Feedback
                             </p>
                             <div className="bg-[#F8F9FA] rounded-lg border border-[#E5E7EB] px-4 py-3">

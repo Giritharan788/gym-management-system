@@ -69,6 +69,15 @@ const authenticate = async (req, res, next) => {
       isDemo: decoded.isDemo || false
     };
 
+    // 7.5 Automatic Tenant Isolation Check
+    // If the request body or params explicitly contain an orgId, verify it matches the user's token
+    if (req.body.orgId && req.body.orgId !== req.user.orgId) {
+      return res.status(403).json({ status: 'error', message: 'Tenant mismatch: Cannot access data from a different organization' });
+    }
+    if (req.params.orgId && req.params.orgId !== req.user.orgId) {
+      return res.status(403).json({ status: 'error', message: 'Tenant mismatch: Cannot access data from a different organization' });
+    }
+
     // 8. Continue to next middleware or route handler
     next();
 
@@ -76,8 +85,7 @@ const authenticate = async (req, res, next) => {
     console.error('Authentication error:', error);
     return res.status(500).json({
       status: 'error',
-      message: 'Authentication failed',
-      error: error.message
+      message: 'Authentication failed'
     });
   }
 };
@@ -125,8 +133,7 @@ const authorize = (allowedRoles) => {
       console.error('Authorization error:', error);
       return res.status(500).json({
         status: 'error',
-        message: 'Authorization failed',
-        error: error.message
+        message: 'Authorization failed'
       });
     }
   };
@@ -179,8 +186,7 @@ const checkTenant = (req, res, next) => {
     console.error('Tenant check error:', error);
     return res.status(500).json({
       status: 'error',
-      message: 'Tenant verification failed',
-      error: error.message
+      message: 'Tenant verification failed'
     });
   }
 };

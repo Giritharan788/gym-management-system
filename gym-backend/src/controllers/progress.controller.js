@@ -140,8 +140,7 @@ const createProgressLog = async (req, res) => {
     console.error('Create progress log error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to create progress log',
-      error: error.message
+      message: 'Failed to create progress log'
     });
   }
 };
@@ -233,8 +232,7 @@ const getAllProgressLogs = async (req, res) => {
     console.error('Get all progress logs error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve progress logs',
-      error: error.message
+      message: 'Failed to retrieve progress logs'
     });
   }
 };
@@ -295,8 +293,7 @@ const getProgressLogById = async (req, res) => {
     console.error('Get progress log by ID error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve progress log',
-      error: error.message
+      message: 'Failed to retrieve progress log'
     });
   }
 };
@@ -374,8 +371,7 @@ const getMemberProgress = async (req, res) => {
     console.error('Get member progress error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve member progress',
-      error: error.message
+      message: 'Failed to retrieve member progress'
     });
   }
 };
@@ -432,8 +428,7 @@ const getMyProgress = async (req, res) => {
     console.error('Get my progress error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve your progress',
-      error: error.message
+      message: 'Failed to retrieve your progress'
     });
   }
 };
@@ -486,8 +481,7 @@ const getProgressAnalytics = async (req, res) => {
     console.error('Get progress analytics error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve progress analytics',
-      error: error.message
+      message: 'Failed to retrieve progress analytics'
     });
   }
 };
@@ -590,8 +584,7 @@ const updateProgressLog = async (req, res) => {
     console.error('Update progress log error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to update progress log',
-      error: error.message
+      message: 'Failed to update progress log'
     });
   }
 };
@@ -661,8 +654,7 @@ const deleteProgressLog = async (req, res) => {
     console.error('Delete progress log error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to delete progress log',
-      error: error.message
+      message: 'Failed to delete progress log'
     });
   }
 };
@@ -732,8 +724,7 @@ const addTrainerComment = async (req, res) => {
     console.error('Add trainer comment error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to add comment',
-      error: error.message
+      message: 'Failed to add comment'
     });
   }
 };

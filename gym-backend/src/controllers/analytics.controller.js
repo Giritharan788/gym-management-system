@@ -90,8 +90,7 @@ const getDashboardOverview = async (req, res) => {
     console.error('Get dashboard overview error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve dashboard data',
-      error: error.message
+      message: 'Failed to retrieve dashboard data'
     });
   }
 };
@@ -173,8 +172,7 @@ const getAttendanceAnalytics = async (req, res) => {
     console.error('Get attendance analytics error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve attendance analytics',
-      error: error.message
+      message: 'Failed to retrieve attendance analytics'
     });
   }
 };
@@ -268,8 +266,7 @@ const getMemberAnalytics = async (req, res) => {
     console.error('Get member analytics error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve member analytics',
-      error: error.message
+      message: 'Failed to retrieve member analytics'
     });
   }
 };
@@ -310,8 +307,7 @@ const getTrainerAnalytics = async (req, res) => {
     console.error('Get trainer analytics error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve trainer analytics',
-      error: error.message
+      message: 'Failed to retrieve trainer analytics'
     });
   }
 };
@@ -405,8 +401,7 @@ const getRevenueAnalytics = async (req, res) => {
     console.error('Get revenue analytics error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve revenue analytics',
-      error: error.message
+      message: 'Failed to retrieve revenue analytics'
     });
   }
 };
@@ -489,8 +484,7 @@ const getActivityFeed = async (req, res) => {
     console.error('Get activity feed error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve activity feed',
-      error: error.message
+      message: 'Failed to retrieve activity feed'
     });
   }
 };

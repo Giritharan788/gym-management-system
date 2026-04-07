@@ -35,6 +35,15 @@ const register = async (req, res) => {
       });
     }
 
+    // 2a. Security Check: Prevent arbitrary role assignment
+    // Only 'member' role can be registered publicly
+    if (role !== 'member') {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Public registration is restricted to member accounts only. Admins and Trainers must be created from the dashboard.'
+      });
+    }
+
     // 2b. Resolve slug to orgId if slug was provided
     let resolvedOrgId = orgId;
     if (slug && !orgId) {
@@ -142,8 +151,7 @@ const register = async (req, res) => {
     console.error('Registration error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Registration failed',
-      error: error.message
+      message: 'Registration failed'
     });
   }
 };
@@ -264,8 +272,7 @@ const login = async (req, res) => {
     console.error('Login error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Login failed',
-      error: error.message
+      message: 'Login failed'
     });
   }
 };
@@ -343,8 +350,7 @@ const refreshAccessToken = async (req, res) => {
     console.error('Token refresh error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Token refresh failed',
-      error: error.message
+      message: 'Token refresh failed'
     });
   }
 };
@@ -377,8 +383,7 @@ const logout = async (req, res) => {
     console.error('Logout error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Logout failed',
-      error: error.message
+      message: 'Logout failed'
     });
   }
 };
@@ -424,8 +429,7 @@ const getCurrentUser = async (req, res) => {
     console.error('Get current user error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve user',
-      error: error.message
+      message: 'Failed to retrieve user'
     });
   }
 };

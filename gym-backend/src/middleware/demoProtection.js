@@ -57,8 +57,11 @@ const demoProtection = async (req, res, next) => {
 
   } catch (error) {
     console.error('Demo protection middleware error:', error);
-    // Don't block on middleware errors — fail open
-    next();
+    // Security middleware MUST fail closed
+    return res.status(500).json({
+      status: 'error',
+      message: 'Unable to verify demo protection status'
+    });
   }
 };
 

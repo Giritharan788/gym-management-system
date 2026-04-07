@@ -157,8 +157,7 @@ const createWorkoutPlan = async (req, res) => {
     console.error('Create workout plan error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to create workout plan',
-      error: error.message
+      message: 'Failed to create workout plan'
     });
   }
 };
@@ -242,8 +241,7 @@ const getAllWorkoutPlans = async (req, res) => {
     console.error('Get all workout plans error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve workout plans',
-      error: error.message
+      message: 'Failed to retrieve workout plans'
     });
   }
 };
@@ -315,8 +313,7 @@ const getWorkoutPlanById = async (req, res) => {
     console.error('Get workout plan by ID error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve workout plan',
-      error: error.message
+      message: 'Failed to retrieve workout plan'
     });
   }
 };
@@ -380,8 +377,7 @@ const getMemberActivePlan = async (req, res) => {
     console.error('Get member active plan error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve workout plan',
-      error: error.message
+      message: 'Failed to retrieve workout plan'
     });
   }
 };
@@ -432,8 +428,7 @@ const getMyWorkoutPlan = async (req, res) => {
     console.error('Get my workout plan error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve your workout plan',
-      error: error.message
+      message: 'Failed to retrieve your workout plan'
     });
   }
 };
@@ -534,8 +529,7 @@ const updateWorkoutPlan = async (req, res) => {
     console.error('Update workout plan error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to update workout plan',
-      error: error.message
+      message: 'Failed to update workout plan'
     });
   }
 };
@@ -598,8 +592,7 @@ const deleteWorkoutPlan = async (req, res) => {
     console.error('Delete workout plan error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to delete workout plan',
-      error: error.message
+      message: 'Failed to delete workout plan'
     });
   }
 };

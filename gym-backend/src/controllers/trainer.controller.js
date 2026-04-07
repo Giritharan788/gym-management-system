@@ -77,7 +77,7 @@ const createTrainer = async (req, res) => {
 
   } catch (error) {
     console.error('Create trainer error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to create trainer', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to create trainer' });
   }
 };
 
@@ -120,7 +120,7 @@ const getAllTrainers = async (req, res) => {
 
   } catch (error) {
     console.error('Get all trainers error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainers', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainers' });
   }
 };
 
@@ -150,7 +150,7 @@ const getTrainerById = async (req, res) => {
 
   } catch (error) {
     console.error('Get trainer by ID error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainer', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainer' });
   }
 };
 
@@ -201,7 +201,7 @@ const getTrainerMembers = async (req, res) => {
 
   } catch (error) {
     console.error('Get trainer members error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainer members', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainer members' });
   }
 };
 
@@ -287,7 +287,7 @@ const updateTrainer = async (req, res) => {
 
   } catch (error) {
     console.error('Update trainer error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to update trainer', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to update trainer' });
   }
 };
 
@@ -329,7 +329,7 @@ const deleteTrainer = async (req, res) => {
 
   } catch (error) {
     console.error('Delete trainer error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to delete trainer', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to delete trainer' });
   }
 };
 
@@ -344,7 +344,7 @@ const getTrainerStats = async (req, res) => {
     res.status(200).json({ status: 'success', data: stats });
   } catch (error) {
     console.error('Get trainer stats error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainer statistics', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainer statistics' });
   }
 };
 

@@ -56,7 +56,7 @@ const createAnnouncement = async (req, res) => {
     res.status(201).json({ status: 'success', message: 'Announcement created', data: { announcement: populated } });
   } catch (error) {
     console.error('Create announcement error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to create announcement', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to create announcement' });
   }
 };
 
@@ -79,7 +79,7 @@ const getAllAnnouncements = async (req, res) => {
     res.status(200).json({ status: 'success', data: { announcements } });
   } catch (error) {
     console.error('Get announcements error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve announcements', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve announcements' });
   }
 };
 
@@ -95,7 +95,7 @@ const getAdminAnnouncements = async (req, res) => {
     res.status(200).json({ status: 'success', data: { announcements } });
   } catch (error) {
     console.error('Get admin announcements error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve announcements', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve announcements' });
   }
 };
 
@@ -114,7 +114,7 @@ const deleteAnnouncement = async (req, res) => {
     res.status(200).json({ status: 'success', message: 'Announcement deleted' });
   } catch (error) {
     console.error('Delete announcement error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to delete announcement', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to delete announcement' });
   }
 };
 

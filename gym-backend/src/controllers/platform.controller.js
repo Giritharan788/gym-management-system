@@ -93,8 +93,7 @@ const platformLogin = async (req, res) => {
     console.error('Platform login error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Login failed',
-      error: error.message
+      message: 'Login failed'
     });
   }
 };
@@ -153,8 +152,7 @@ const platformRefresh = async (req, res) => {
     console.error('Platform refresh error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Token refresh failed',
-      error: error.message
+      message: 'Token refresh failed'
     });
   }
 };
@@ -184,8 +182,7 @@ const platformLogout = async (req, res) => {
     console.error('Platform logout error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Logout failed',
-      error: error.message
+      message: 'Logout failed'
     });
   }
 };
@@ -226,8 +223,7 @@ const platformMe = async (req, res) => {
     console.error('Platform me error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve super admin',
-      error: error.message
+      message: 'Failed to retrieve super admin'
     });
   }
 };
@@ -289,8 +285,7 @@ const getAllOrganizations = async (req, res) => {
     console.error('Get all organizations error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to fetch organizations',
-      error: error.message
+      message: 'Failed to fetch organizations'
     });
   }
 };
@@ -333,8 +328,7 @@ const toggleOrganizationStatus = async (req, res) => {
     console.error('Toggle org status error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to toggle organization status',
-      error: error.message
+      message: 'Failed to toggle organization status'
     });
   }
 };

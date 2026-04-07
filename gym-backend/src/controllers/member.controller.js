@@ -168,8 +168,7 @@
       console.error('Create member error:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Failed to create member',
-        error: error.message
+        message: 'Failed to create member'
       });
     }
   };
@@ -257,8 +256,7 @@ await Member.updateMany(
       console.error('Get all members error:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Failed to retrieve members',
-        error: error.message
+        message: 'Failed to retrieve members'
       });
     }
   };
@@ -320,8 +318,7 @@ await Member.updateMany(
       console.error('Get member by ID error:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Failed to retrieve member',
-        error: error.message
+        message: 'Failed to retrieve member'
       });
     }
   };
@@ -475,8 +472,7 @@ await Member.updateMany(
       console.error('Update member error:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Failed to update member',
-        error: error.message
+        message: 'Failed to update member'
       });
     }
   };
@@ -540,8 +536,7 @@ await Member.updateMany(
       console.error('Delete member error:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Failed to delete member',
-        error: error.message
+        message: 'Failed to delete member'
       });
     }
   };
@@ -576,8 +571,7 @@ await Member.updateMany(
       console.error('Get expiring memberships error:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Failed to retrieve expiring memberships',
-        error: error.message
+        message: 'Failed to retrieve expiring memberships'
       });
     }
     
@@ -639,8 +633,7 @@ await Member.updateMany(
       console.error('Get my profile error:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Failed to retrieve your profile',
-        error: error.message
+        message: 'Failed to retrieve your profile'
       });
     }
   };
@@ -693,8 +686,7 @@ await Member.updateMany(
       console.error('Update my profile error:', error);
       res.status(500).json({
         status: 'error',
-        message: 'Failed to update profile',
-        error: error.message
+        message: 'Failed to update profile'
       });
     }
   };

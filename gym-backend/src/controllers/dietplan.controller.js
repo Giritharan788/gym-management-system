@@ -79,7 +79,7 @@ const createDietPlan = async (req, res) => {
     res.status(201).json({ status: 'success', message: 'Diet plan created', data: { plan: populated } });
   } catch (error) {
     console.error('Create diet plan error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to create diet plan', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to create diet plan' });
   }
 };
 
@@ -104,7 +104,7 @@ const getAllDietPlans = async (req, res) => {
     res.status(200).json({ status: 'success', data: { plans } });
   } catch (error) {
     console.error('Get diet plans error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve diet plans', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve diet plans' });
   }
 };
 
@@ -125,7 +125,7 @@ const getMyDietPlan = async (req, res) => {
     res.status(200).json({ status: 'success', data: { plans } });
   } catch (error) {
     console.error('Get my diet plan error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to retrieve diet plan', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve diet plan' });
   }
 };
 
@@ -156,7 +156,7 @@ const updateDietPlan = async (req, res) => {
     res.status(200).json({ status: 'success', message: 'Diet plan updated', data: { plan: updated } });
   } catch (error) {
     console.error('Update diet plan error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to update diet plan', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to update diet plan' });
   }
 };
 
@@ -178,7 +178,7 @@ const deleteDietPlan = async (req, res) => {
     res.status(200).json({ status: 'success', message: 'Diet plan deleted' });
   } catch (error) {
     console.error('Delete diet plan error:', error);
-    res.status(500).json({ status: 'error', message: 'Failed to delete diet plan', error: error.message });
+    res.status(500).json({ status: 'error', message: 'Failed to delete diet plan' });
   }
 };
 

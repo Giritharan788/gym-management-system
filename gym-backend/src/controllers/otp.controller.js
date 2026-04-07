@@ -62,8 +62,7 @@ const sendOtp = async (req, res) => {
     }
     res.status(500).json({
       status: 'error',
-      message: 'Failed to send verification code',
-      error: error.message
+      message: 'Failed to send verification code'
     });
   }
 };

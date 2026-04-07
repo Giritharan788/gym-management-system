@@ -204,8 +204,7 @@ const createOrganization = async (req, res) => {
 
     res.status(500).json({
       status: 'error',
-      message: 'Failed to create organization',
-      error: error.message
+      message: 'Failed to create organization'
     });
   } finally {
     if (session) {
@@ -259,8 +258,7 @@ const checkSlugAvailability = async (req, res) => {
     console.error('Check slug error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to check slug availability',
-      error: error.message
+      message: 'Failed to check slug availability'
     });
   }
 };
@@ -313,8 +311,7 @@ const getOrganizationSettings = async (req, res) => {
     console.error('Get org settings error:', error);
     res.status(500).json({
       status: 'error',
-      message: 'Failed to retrieve organization settings',
-      error: error.message
+      message: 'Failed to retrieve organization settings'
     });
   }
 };
@@ -418,8 +415,7 @@ const updateOrganizationSettings = async (req, res) => {
 
     res.status(500).json({
       status: 'error',
-      message: 'Failed to update organization settings',
-      error: error.message
+      message: 'Failed to update organization settings'
     });
   }
 };
