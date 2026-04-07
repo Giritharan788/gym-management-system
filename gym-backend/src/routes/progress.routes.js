@@ -21,6 +21,8 @@ const {
 
 // Import middleware
 const { authenticate, authorize } = require('../middleware/auth');
+const { seedProtection } = require('../middleware/seedProtection');
+const ProgressLog = require('../models/ProgressLog');
 
 
 // ============================================
@@ -188,6 +190,7 @@ router.get(
 router.patch(
   '/:id/comment',
   authenticate,
+  seedProtection(ProgressLog),
   authorize(['trainer']),
   addTrainerComment
 );
@@ -196,6 +199,7 @@ router.patch(
 router.patch(
   '/:id',
   authenticate,
+  seedProtection(ProgressLog),
   authorize(['member']),
   updateProgressLog
 );
@@ -214,6 +218,7 @@ router.patch(
 router.delete(
   '/:id',
   authenticate,
+  seedProtection(ProgressLog),
   authorize(['admin', 'member']),
   deleteProgressLog
 );

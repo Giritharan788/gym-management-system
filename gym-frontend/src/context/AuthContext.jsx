@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
 import OneSignal from 'react-onesignal'
 
 const AuthContext = createContext(null)
@@ -18,13 +18,16 @@ export function AuthProvider({ children }) {
 
     // Link browser to this user for push notifications
     try {
-      OneSignal.login(userData.userId || userData._id)
-      OneSignal.User.addTags({
-        orgId: userData.orgId,
-        role: userData.role
-      })
+      const id = userData.userId || userData._id || userData.id;
+      if (id) {
+        OneSignal.login(String(id));
+        OneSignal.User.addTags({
+          orgId: userData.orgId,
+          role: userData.role
+        });
+      }
     } catch (err) {
-      console.warn('OneSignal login error:', err)
+      console.warn('OneSignal login error:', err);
     }
   }
 

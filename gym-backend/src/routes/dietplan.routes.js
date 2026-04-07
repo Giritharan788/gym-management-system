@@ -6,6 +6,8 @@ const express = require('express');
 const router = express.Router();
 const { createDietPlan, getAllDietPlans, getMyDietPlan, updateDietPlan, deleteDietPlan } = require('../controllers/dietplan.controller');
 const { authenticate, authorize } = require('../middleware/auth');
+const { seedProtection } = require('../middleware/seedProtection');
+const DietPlan = require('../models/DietPlan');
 
 // Trainer creates a diet plan
 router.post('/', authenticate, authorize(['trainer']), createDietPlan);
@@ -17,9 +19,9 @@ router.get('/', authenticate, authorize(['admin', 'trainer']), getAllDietPlans);
 router.get('/my-plan', authenticate, authorize(['member']), getMyDietPlan);
 
 // Trainer updates a plan
-router.patch('/:id', authenticate, authorize(['trainer']), updateDietPlan);
+router.patch('/:id', authenticate, seedProtection(DietPlan), authorize(['trainer']), updateDietPlan);
 
 // Admin/Trainer deletes a plan
-router.delete('/:id', authenticate, authorize(['admin', 'trainer']), deleteDietPlan);
+router.delete('/:id', authenticate, seedProtection(DietPlan), authorize(['admin', 'trainer']), deleteDietPlan);
 
 module.exports = router;

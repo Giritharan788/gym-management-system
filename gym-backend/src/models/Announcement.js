@@ -34,8 +34,8 @@ const announcementSchema = new mongoose.Schema(
 
     priority: {
       type: String,
-      enum: ['normal', 'important', 'urgent'],
-      default: 'normal'
+      enum: ['low', 'medium', 'high'],
+      default: 'low'
     },
 
     isActive: {
@@ -47,6 +47,12 @@ const announcementSchema = new mongoose.Schema(
     expiresAt: {
       type: Date,
       default: null
+    },
+
+    // Demo protection
+    isSeeded: {
+      type: Boolean,
+      default: false
     }
   },
   {

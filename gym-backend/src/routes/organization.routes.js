@@ -13,6 +13,7 @@ const {
 } = require('../controllers/organization.controller');
 
 const { authenticate, authorize } = require('../middleware/auth');
+const demoProtection = require('../middleware/demoProtection');
 
 
 // ============================================
@@ -51,7 +52,7 @@ router.get('/settings', authenticate, authorize(['admin']), getOrganizationSetti
  * @desc    Update organization settings (name, slug, etc.)
  * @access  Private (Admin only)
  */
-router.patch('/settings', authenticate, authorize(['admin']), updateOrganizationSettings);
+router.patch('/settings', authenticate, demoProtection, authorize(['admin']), updateOrganizationSettings);
 
 
 // ============================================

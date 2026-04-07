@@ -129,6 +129,12 @@ const memberSchema = new mongoose.Schema(
       min: [1000, 'Member code must be 4 digits'],
       max: [9999, 'Member code cannot exceed 4 digits'],
       default: null
+    },
+
+    // Demo protection: seeded records cannot be edited/deleted by demo users
+    isSeeded: {
+      type: Boolean,
+      default: false
     }
     
   },

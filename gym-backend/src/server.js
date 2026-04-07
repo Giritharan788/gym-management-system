@@ -83,24 +83,20 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Demo data protection — runs before all API routes
-// Checks req.user which is set by authenticate middleware per route
-app.use('/api', demoProtection)
-
-app.use('/api/auth/login',    loginLimiter, authRoutes)
+app.use('/api/auth/login', loginLimiter, authRoutes)
 app.use('/api/auth/register', loginLimiter, authRoutes)
-app.use('/api/auth',          authRoutes)
-app.use('/api/analytics',     readLimiter,  analyticsRoutes)
-app.use('/api/members',       apiLimiter,   memberRoutes)
-app.use('/api/trainers',      apiLimiter,   trainerRoutes)
-app.use('/api/attendance',    apiLimiter,   attendanceRoutes)
-app.use('/api/progress',      apiLimiter,   progressRoutes)
-app.use('/api/workout-plans', apiLimiter,   workoutRoutes)
-app.use('/api/diet-plans',    apiLimiter,   dietplanRoutes)
-app.use('/api/announcements', apiLimiter,   announcementRoutes)
-app.use('/api/organizations', apiLimiter,   organizationRoutes)
-app.use('/api/otp',          apiLimiter,   otpRoutes)
-app.use('/api/platform',     apiLimiter,   platformRoutes)
+app.use('/api/auth', authRoutes)
+app.use('/api/analytics', readLimiter, analyticsRoutes)
+app.use('/api/members', apiLimiter, memberRoutes)
+app.use('/api/trainers', apiLimiter, trainerRoutes)
+app.use('/api/attendance', apiLimiter, attendanceRoutes)
+app.use('/api/progress', apiLimiter, progressRoutes)
+app.use('/api/workout-plans', apiLimiter, workoutRoutes)
+app.use('/api/diet-plans', apiLimiter, dietplanRoutes)
+app.use('/api/announcements', apiLimiter, announcementRoutes)
+app.use('/api/organizations', apiLimiter, organizationRoutes)
+app.use('/api/otp', apiLimiter, otpRoutes)
+app.use('/api/platform', apiLimiter, platformRoutes)
 
 
 app.use((req, res, next) => {
@@ -125,5 +121,5 @@ app.listen(PORT, () => {
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`📡 Server running on: http://localhost:${PORT}`);
   console.log(`🔗 Health check: http://localhost:${PORT}/api/health`);
-  
+
 });

@@ -38,6 +38,7 @@ function sendOneSignalNotification(payload) {
       let body = '';
       res.on('data', chunk => body += chunk);
       res.on('end', () => {
+        console.log(`[OneSignal API] Status: ${res.statusCode}, Response: ${body}`);
         try { resolve(JSON.parse(body)); }
         catch { resolve({ raw: body }); }
       });
@@ -148,10 +149,42 @@ async function sendProgressLogPush(trainerUserId, { memberName, weight }) {
   }
 }
 
+/**
+ * Send push notification when a trainer is assigned a new member
+ */
+async function sendTrainerAssignedPush(trainerUserId, { memberName }) {
+  try {
+    await sendOneSignalNotification({
+      headings: { en: `👥 New Member Assigned` },
+      contents: { en: `You have been assigned a new member: ${memberName}` },
+      include_aliases: { external_id: [String(trainerUserId)] }
+    });
+  } catch (err) {
+    console.error('Push notification (trainer assignment) error:', err.message);
+  }
+}
+
+/**
+ * Send push notification when a member is assigned a new trainer
+ */
+async function sendMemberAssignedPush(memberUserId, { trainerName }) {
+  try {
+    await sendOneSignalNotification({
+      headings: { en: `🎯 Trainer Assigned` },
+      contents: { en: `You have been assigned to Trainer ${trainerName}` },
+      include_aliases: { external_id: [String(memberUserId)] }
+    });
+  } catch (err) {
+    console.error('Push notification (member assignment) error:', err.message);
+  }
+}
+
 module.exports = {
   isOneSignalConfigured,
   sendAnnouncementPush,
   sendDietPlanPush,
   sendWorkoutPlanPush,
-  sendProgressLogPush
+  sendProgressLogPush,
+  sendTrainerAssignedPush,
+  sendMemberAssignedPush
 };

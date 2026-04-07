@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import api from '../../api/axios'
-import { FormModal, Input, Select, Button, ErrorBanner } from '../../components/ui'
+import { FormModal, Input, Select, Button, ErrorBanner, Toast } from '../../components/ui'
 import PasswordInput from '../../components/ui/PasswordInput'
 
 function calculateEndDate(type) {
@@ -27,6 +27,7 @@ function MemberForm({ onClose, onSuccess, editData }) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [toast, setToast] = useState(null)
   const [createdMember, setCreatedMember] = useState(null)
 
   const set = (e) => {
@@ -67,7 +68,11 @@ function MemberForm({ onClose, onSuccess, editData }) {
         onSuccess()
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      if (err.response?.data?.isDemo) {
+        setToast({ message: err.response?.data?.message, type: 'demo' })
+      } else {
+        setError(err.response?.data?.message || 'Something went wrong')
+      }
     } finally {
       setLoading(false)
     }
@@ -102,8 +107,10 @@ function MemberForm({ onClose, onSuccess, editData }) {
   }
 
   return (
-    <FormModal title={editData ? 'Edit Member' : 'Add Member'} onClose={onClose}>
-      {error && <ErrorBanner message={error} />}
+    <>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      <FormModal title={editData ? 'Edit Member' : 'Add Member'} onClose={onClose}>
+        {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-4">
         {!editData && (
           <>
@@ -161,6 +168,7 @@ function MemberForm({ onClose, onSuccess, editData }) {
         </div>
       </form>
     </FormModal>
+    </>
   )
 }
 

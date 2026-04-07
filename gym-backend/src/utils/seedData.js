@@ -66,7 +66,8 @@ const seedData = async () => {
       email: 'admin@demogym.com',
       password: hashedPassword,
       role: 'admin',
-      orgId: org._id
+      orgId: org._id,
+      isDemo: true
     });
 
     console.log('👤 Created admin:', admin.email);
@@ -77,7 +78,8 @@ const seedData = async () => {
       email: 'trainer@demogym.com',
       password: hashedPassword,
       role: 'trainer',
-      orgId: org._id
+      orgId: org._id,
+      isDemo: true
     });
 
     const trainer = await Trainer.create({
@@ -102,7 +104,8 @@ const seedData = async () => {
         email: `member${i + 1}@demogym.com`,
         password: hashedPassword,
         role: 'member',
-        orgId: org._id
+        orgId: org._id,
+        isDemo: true
       });
 
       const subscriptionEnd = new Date();

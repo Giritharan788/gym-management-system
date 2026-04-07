@@ -282,11 +282,68 @@ async function sendProgressLogEmail(email, { trainerName, memberName, weight, da
   }
 }
 
+// ============================================
+// ASSIGNMENT NOTIFICATIONS
+// ============================================
+async function sendTrainerAssignmentEmail(email, { trainerName, memberName, gymName }) {
+  const transporter = createTransporter();
+  if (!transporter) return;
+  const { user } = getSmtpCredentials();
+  const title = "New Member Assigned";
+  const html = emailWrapper(`
+    <h2 style="color:#1e1b4b; margin:8px 0 16px; font-size:20px;">${title}</h2>
+    <p style="color:#3f3f46; font-size:15px; line-height:1.6;">Hello <strong>${trainerName}</strong>,</p>
+    <p style="color:#3f3f46; font-size:15px; line-height:1.6;">A new member, <strong>${memberName}</strong>, has been assigned to you by the administrator.</p>
+    <p style="color:#3f3f46; font-size:15px; line-height:1.6;">Please review their profile and prepare an initial assessment.</p>
+    <br/>
+    <p style="color:#71717a; font-size:13px;">Best regards,<br/>The ${gymName} Administrative Team</p>
+  `);
+  
+  try {
+    await transporter.sendMail({
+      from: `"${gymName}" <${user}>`,
+      to: email,
+      subject: `👥 ${title}`,
+      html
+    });
+  } catch (err) {
+    console.error('Failed to send trainer assignment email:', err.message);
+  }
+}
+
+async function sendMemberAssignmentEmail(email, { memberName, trainerName, gymName }) {
+  const transporter = createTransporter();
+  if (!transporter) return;
+  const { user } = getSmtpCredentials();
+  const title = "Trainer Assigned";
+  const html = emailWrapper(`
+    <h2 style="color:#1e1b4b; margin:8px 0 16px; font-size:20px;">${title}</h2>
+    <p style="color:#3f3f46; font-size:15px; line-height:1.6;">Hello <strong>${memberName}</strong>,</p>
+    <p style="color:#3f3f46; font-size:15px; line-height:1.6;">We have assigned a personal trainer to you: <strong>${trainerName}</strong>.</p>
+    <p style="color:#3f3f46; font-size:15px; line-height:1.6;">Your trainer will be reaching out soon to help you build your workout and diet plans!</p>
+    <br/>
+    <p style="color:#71717a; font-size:13px;">Get ready to achieve your goals,<br/>The ${gymName} Team</p>
+  `);
+  
+  try {
+    await transporter.sendMail({
+      from: `"${gymName}" <${user}>`,
+      to: email,
+      subject: `🎯 ${title}`,
+      html
+    });
+  } catch (err) {
+    console.error('Failed to send member assignment email:', err.message);
+  }
+}
+
 module.exports = {
   sendOtpEmail,
   isSmtpConfigured,
   sendAnnouncementEmail,
   sendDietPlanEmail,
   sendWorkoutPlanEmail,
-  sendProgressLogEmail
+  sendProgressLogEmail,
+  sendTrainerAssignmentEmail,
+  sendMemberAssignmentEmail
 };

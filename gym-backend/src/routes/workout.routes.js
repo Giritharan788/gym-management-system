@@ -19,6 +19,8 @@ const {
 
 // Import middleware
 const { authenticate, authorize } = require('../middleware/auth');
+const { seedProtection } = require('../middleware/seedProtection');
+const WorkoutPlan = require('../models/WorkoutPlan');
 
 
 // ============================================
@@ -175,6 +177,7 @@ router.get(
 router.patch(
   '/:id',
   authenticate,
+  seedProtection(WorkoutPlan),
   authorize(['trainer']),
   updateWorkoutPlan
 );
@@ -199,6 +202,7 @@ router.patch(
 router.delete(
   '/:id',
   authenticate,
+  seedProtection(WorkoutPlan),
   authorize(['admin', 'trainer']),
   deleteWorkoutPlan
 );

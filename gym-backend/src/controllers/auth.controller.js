@@ -326,7 +326,8 @@ const refreshAccessToken = async (req, res) => {
     const newAccessToken = generateAccessToken({
       userId: user._id,
       role: user.role,
-      orgId: user.orgId
+      orgId: user.orgId,
+      isDemo: user.isDemo
     });
 
     // 7. Send new access token

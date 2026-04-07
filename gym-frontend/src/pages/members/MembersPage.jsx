@@ -11,6 +11,7 @@ import {
   EmptyState,
   ConfirmModal,
   LoadingState,
+  Toast,
 } from "../../components/ui";
 import Pagination from "../../components/ui/Pagination";
 import { Search, Plus } from "lucide-react";
@@ -29,6 +30,7 @@ function MembersPage() {
   const [showForm, setShowForm] = useState(false);
   const [editMember, setEditMember] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [toast, setToast] = useState(null);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -75,7 +77,8 @@ function MembersPage() {
       });
       fetchMembers();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to assign trainer");
+      const isDemo = err.response?.data?.isDemo;
+      setToast({ message: err.response?.data?.message || "Failed to assign trainer", type: isDemo ? 'demo' : 'error' });
     }
   };
 
@@ -84,8 +87,10 @@ function MembersPage() {
       await api.delete(`/members/${confirmDelete}`);
       setConfirmDelete(null);
       fetchMembers();
-    } catch {
+    } catch (err) {
       setConfirmDelete(null);
+      const isDemo = err.response?.data?.isDemo;
+      setToast({ message: err.response?.data?.message || "Failed to delete member", type: isDemo ? 'demo' : 'error' });
     }
   };
 
@@ -114,6 +119,7 @@ function MembersPage() {
 
   return (
     <div>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {confirmDelete && (
         <ConfirmModal
           message="This will permanently delete the member and all their data."
@@ -133,7 +139,7 @@ function MembersPage() {
       )}
 
       <PageHeader
-        title="Members"
+        title={isAdmin ? "Members" : "Your Assigned Members"}
         count={pagination.totalMembers}
         action={
           isAdmin ? (

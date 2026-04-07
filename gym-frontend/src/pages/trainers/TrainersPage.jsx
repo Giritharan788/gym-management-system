@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../api/axios'
 import TrainerForm from './TrainerForm'
-import { Button, Badge, Table, PageHeader, EmptyState, ConfirmModal, LoadingState } from '../../components/ui'
+import { Button, Badge, Table, PageHeader, EmptyState, ConfirmModal, LoadingState, Toast } from '../../components/ui'
 import { Search, Plus } from 'lucide-react'
 
 function TrainersPage() {
@@ -13,6 +13,7 @@ function TrainersPage() {
   const [showForm, setShowForm] = useState(false)
   const [editTrainer, setEditTrainer] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null)
+  const [toast, setToast] = useState(null)
 
   useEffect(() => { fetchTrainers() }, [])
 
@@ -30,7 +31,11 @@ function TrainersPage() {
       await api.delete(`/trainers/${confirmDelete}`)
       setConfirmDelete(null)
       fetchTrainers()
-    } catch { setConfirmDelete(null) }
+    } catch (err) {
+      setConfirmDelete(null)
+      const isDemo = err.response?.data?.isDemo;
+      setToast({ message: err.response?.data?.message || 'Failed to delete trainer', type: isDemo ? 'demo' : 'error' })
+    }
   }
 
   const filtered = trainers.filter(t =>
@@ -46,6 +51,7 @@ function TrainersPage() {
 
   return (
     <div>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {confirmDelete && (
         <ConfirmModal
           message="This will permanently delete the trainer."

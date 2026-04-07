@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import api from '../../api/axios'
-import { FormModal, Input, Select, Textarea, Button, ErrorBanner } from '../../components/ui'
+import { FormModal, Input, Select, Textarea, Button, ErrorBanner, Toast } from '../../components/ui'
 import PasswordInput from '../../components/ui/PasswordInput'
 
 function TrainerForm({ onClose, onSuccess, editData }) {
@@ -18,6 +18,7 @@ function TrainerForm({ onClose, onSuccess, editData }) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [toast, setToast] = useState(null)
 
   const set = (e) => setFormData({ ...formData, [e.target.name]: e.target.value })
 
@@ -53,15 +54,21 @@ function TrainerForm({ onClose, onSuccess, editData }) {
       onSuccess()
       onClose()
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      if (err.response?.data?.isDemo) {
+        setToast({ message: err.response?.data?.message, type: 'demo' })
+      } else {
+        setError(err.response?.data?.message || 'Something went wrong')
+      }
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <FormModal title={editData ? 'Edit Trainer' : 'Add Trainer'} onClose={onClose}>
-      {error && <ErrorBanner message={error} />}
+    <>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      <FormModal title={editData ? 'Edit Trainer' : 'Add Trainer'} onClose={onClose}>
+        {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input label="Full Name" name="name" value={formData.name} onChange={set} required placeholder="Jane Doe" />
         <Input label="Email" type="email" name="email" value={formData.email} onChange={set} required placeholder="jane@gym.com" />
@@ -102,6 +109,7 @@ function TrainerForm({ onClose, onSuccess, editData }) {
         </div>
       </form>
     </FormModal>
+    </>
   )
 }
 

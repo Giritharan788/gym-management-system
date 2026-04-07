@@ -105,6 +105,12 @@ const trainerSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
       index: true
+    },
+
+    // Demo protection
+    isSeeded: {
+      type: Boolean,
+      default: false
     }
   },
   {

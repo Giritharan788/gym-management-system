@@ -208,3 +208,60 @@ export function LoadingState({ message = 'Loading...' }) {
     </div>
   )
 }
+
+// ─── TOAST NOTIFICATION ───────────────────────────────────────────────────────
+import { useEffect } from 'react'
+import { ShieldAlert, CheckCircle2, AlertCircle } from 'lucide-react'
+
+export function Toast({ message, type = 'error', onClose }) {
+  useEffect(() => {
+    const timer = setTimeout(onClose, 4500)
+    return () => clearTimeout(timer)
+  }, [onClose])
+
+  const styles = {
+    success: {
+      bg: 'bg-[#F0FDF4]',
+      border: 'border-[#BBF7D0]',
+      text: 'text-[#16A34A]',
+      Icon: CheckCircle2,
+    },
+    error: {
+      bg: 'bg-[#FEF2F2]',
+      border: 'border-[#FECACA]',
+      text: 'text-[#DC2626]',
+      Icon: AlertCircle,
+    },
+    demo: {
+      bg: 'bg-[#FFFBEB]',
+      border: 'border-[#FDE68A]',
+      text: 'text-[#D97706]',
+      Icon: ShieldAlert,
+    },
+  }
+
+  const s = styles[type] || styles.error
+  const Icon = s.Icon
+
+  return (
+    <div
+      className={`fixed z-[100] flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-sm font-semibold border ${s.bg} ${s.border} ${s.text}`}
+      style={{ top: '1.5rem', left: '50%', transform: 'translateX(-50%)', animation: 'toastSlideDown 0.35s ease-out' }}
+    >
+      <Icon size={18} className="shrink-0" />
+      <span>{message}</span>
+      <button
+        onClick={onClose}
+        className={`ml-2 ${s.text} opacity-60 hover:opacity-100 transition-opacity`}
+      >
+        <X size={14} />
+      </button>
+      <style>{`
+        @keyframes toastSlideDown {
+          from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+          to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+      `}</style>
+    </div>
+  )
+}

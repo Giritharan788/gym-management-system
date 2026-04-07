@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import api from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
 import DietPlanForm from './DietPlanForm'
-import { Card, Badge, Button, PageHeader, EmptyState, ConfirmModal, LoadingState } from '../../components/ui'
+import { Card, Badge, Button, PageHeader, EmptyState, ConfirmModal, LoadingState, Toast } from '../../components/ui'
 import { Plus, Trash2, Pencil, UtensilsCrossed } from 'lucide-react'
 
 const MEAL_LABELS = {
@@ -28,6 +28,7 @@ function DietPlanPage() {
   const [confirmDelete, setConfirmDelete] = useState(null)
   const [filterMemberId, setFilterMemberId] = useState('')
   const [expandedPlanId, setExpandedPlanId] = useState(null)
+  const [toast, setToast] = useState(null)
 
   const { user } = useAuth()
   const role = user?.role
@@ -67,7 +68,11 @@ function DietPlanPage() {
       await api.delete(`/diet-plans/${confirmDelete}`)
       setConfirmDelete(null)
       fetchPlans()
-    } catch { setConfirmDelete(null) }
+    } catch (err) {
+      setConfirmDelete(null)
+      const isDemo = err.response?.data?.isDemo;
+      setToast({ message: err.response?.data?.message || 'Failed to delete diet plan', type: isDemo ? 'demo' : 'error' })
+    }
   }
 
   if (loading) return <LoadingState message="Loading diet plans..." />
@@ -75,6 +80,7 @@ function DietPlanPage() {
 
   return (
     <div>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {confirmDelete && (
         <ConfirmModal message="This will delete this diet plan." onConfirm={handleDelete} onCancel={() => setConfirmDelete(null)} />
       )}

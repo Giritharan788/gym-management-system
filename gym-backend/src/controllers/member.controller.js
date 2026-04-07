@@ -9,6 +9,8 @@
   const Organization = require('../models/Organization');
   const Trainer = require('../models/Trainer');
   const Attendance = require('../models/Attendance');
+  const { sendTrainerAssignmentEmail, sendMemberAssignmentEmail } = require('../utils/emailService');
+  const { sendTrainerAssignedPush, sendMemberAssignedPush } = require('../utils/pushService');
 
 
   // ============================================
@@ -125,12 +127,35 @@
       // 8. Update organization member count
       await organization.updateMemberCount(1);
 
+      // 8b. Increment trainer's member count if a trainer was assigned
+      if (assignedTrainerId) {
+        const trainerProfile = await Trainer.findOne({ userId: assignedTrainerId, orgId });
+        if (trainerProfile) {
+          await trainerProfile.addMember();
+        }
+      }
+
       // 9. Populate member data for response
       const populatedMember = await Member.findById(member._id)
         .populate('userId', 'name email')
         .populate('assignedTrainerId', 'name email');
 
-      // 10. Send response
+      // 10. Fire-and-forget Notifications if a trainer is assigned
+      if (populatedMember.assignedTrainerId) {
+        const gymName = organization.name || 'GymManager';
+        const trainer = populatedMember.assignedTrainerId;
+        const memberUser = populatedMember.userId;
+
+        // Notify Trainer
+        sendTrainerAssignmentEmail(trainer.email, { trainerName: trainer.name, memberName: memberUser.name, gymName });
+        sendTrainerAssignedPush(trainer._id, { memberName: memberUser.name });
+
+        // Notify Member
+        sendMemberAssignmentEmail(memberUser.email, { trainerName: trainer.name, memberName: memberUser.name, gymName });
+        sendMemberAssignedPush(memberUser._id, { trainerName: trainer.name });
+      }
+
+      // 11. Send response
       res.status(201).json({
         status: 'success',
         message: 'Member created successfully',
@@ -338,7 +363,10 @@ await Member.updateMany(
         });
       }
 
-      // 2. Validate trainer if being reassigned
+      // 2. Variable to track if we need to send assignment notifications
+      let triggerAssignmentNotification = false;
+
+      // 3. Validate trainer if being reassigned
       // 2. Validate trainer if being reassigned
   if (assignedTrainerId !== undefined) {
     
@@ -366,6 +394,11 @@ await Member.updateMany(
           status: 'error',
           message: 'Trainer has reached maximum member capacity'
         })
+      }
+
+      // Mark that we need to send notifications since this is a positive assignment
+      if (!oldTrainerId || oldTrainerId.toString() !== assignedTrainerId.toString()) {
+        triggerAssignmentNotification = true;
       }
 
       // Decrement old trainer's count if switching trainers
@@ -415,6 +448,20 @@ await Member.updateMany(
       const updatedMember = await Member.findById(member._id)
         .populate('userId', 'name email')
         .populate('assignedTrainerId', 'name email');
+
+      // 6. Fire-and-forget notifications if trainer was assigned
+      if (triggerAssignmentNotification && updatedMember.assignedTrainerId) {
+        const organization = await Organization.findById(orgId);
+        const gymName = organization?.name || 'GymManager';
+        const trainer = updatedMember.assignedTrainerId;
+        const memberUser = updatedMember.userId;
+
+        sendTrainerAssignmentEmail(trainer.email, { trainerName: trainer.name, memberName: memberUser.name, gymName });
+        sendTrainerAssignedPush(trainer._id, { memberName: memberUser.name });
+
+        sendMemberAssignmentEmail(memberUser.email, { trainerName: trainer.name, memberName: memberUser.name, gymName });
+        sendMemberAssignedPush(memberUser._id, { trainerName: trainer.name });
+      }
 
       res.status(200).json({
         status: 'success',
@@ -474,6 +521,14 @@ await Member.updateMany(
       const organization = await Organization.findById(orgId);
       if (organization) {
         await organization.updateMemberCount(-1);
+      }
+
+      // 5. Decrement trainer member count if the member had a trainer assigned
+      if (member.assignedTrainerId) {
+        const trainer = await Trainer.findOne({ userId: member.assignedTrainerId, orgId });
+        if (trainer && trainer.currentMembers > 0) {
+          await trainer.removeMember();
+        }
       }
 
       res.status(200).json({

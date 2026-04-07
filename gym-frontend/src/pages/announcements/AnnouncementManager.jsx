@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../../api/axios'
-import { Card, Badge, Button, PageHeader, FormModal, Input, Select, Textarea, ConfirmModal, LoadingState } from '../../components/ui'
+import { Card, Badge, Button, PageHeader, FormModal, Input, Select, Textarea, ConfirmModal, LoadingState, Toast } from '../../components/ui'
 import { Plus, Trash2, Megaphone } from 'lucide-react'
 
 // Monochrome badging for priorities
@@ -16,6 +16,7 @@ function AnnouncementManager() {
   const [error, setError] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [deleteId, setDeleteId] = useState(null)
+  const [toast, setToast] = useState(null)
 
   useEffect(() => { fetchAnnouncements() }, [])
 
@@ -36,8 +37,10 @@ function AnnouncementManager() {
       await api.delete(`/announcements/${deleteId}`)
       setDeleteId(null)
       fetchAnnouncements()
-    } catch {
+    } catch (err) {
       setDeleteId(null)
+      const isDemo = err.response?.data?.isDemo;
+      setToast({ message: err.response?.data?.message || 'Failed to delete announcement', type: isDemo ? 'demo' : 'error' })
     }
   }
 
@@ -46,6 +49,7 @@ function AnnouncementManager() {
 
   return (
     <div>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {deleteId && (
         <ConfirmModal
           message="This will permanently delete this announcement."
@@ -53,7 +57,7 @@ function AnnouncementManager() {
           onCancel={() => setDeleteId(null)}
         />
       )}
-      {showForm && <AnnouncementForm onClose={() => setShowForm(false)} onSuccess={fetchAnnouncements} />}
+      {showForm && <AnnouncementForm onClose={() => setShowForm(false)} onSuccess={fetchAnnouncements} onDemoError={(msg) => { setShowForm(false); setToast({ message: msg, type: 'demo' }) }} />}
 
       <PageHeader
         title="Announcements"
@@ -100,7 +104,7 @@ function AnnouncementManager() {
   )
 }
 
-function AnnouncementForm({ onClose, onSuccess }) {
+function AnnouncementForm({ onClose, onSuccess, onDemoError }) {
   const [formData, setFormData] = useState({ title: '', content: '', priority: 'low' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -116,7 +120,12 @@ function AnnouncementForm({ onClose, onSuccess }) {
       onSuccess()
       onClose()
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      if (err.response?.data?.isDemo) {
+        onClose()
+        onDemoError(err.response.data.message)
+      } else {
+        setError(err.response?.data?.message || 'Something went wrong')
+      }
     } finally {
       setLoading(false)
     }
@@ -124,7 +133,7 @@ function AnnouncementForm({ onClose, onSuccess }) {
 
   return (
     <FormModal title="New Announcement" onClose={onClose}>
-      {error && <div className="bg-[#F8F9FA] text-[#000000] text-sm px-4 py-3 rounded-xl border border-[#E5E7EB] font-medium mb-4">{error}</div>}
+      {error && <div className="bg-[#FEF2F2] text-[#DC2626] text-sm px-4 py-3 rounded-xl border border-[#FECACA] font-medium mb-4">{error}</div>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input label="Title" name="title" value={formData.title} onChange={set} required placeholder="e.g. Gym closure on holiday" />
         <Textarea label="Content" name="content" value={formData.content} onChange={set} required rows={4} placeholder="Type the announcement details here..." />

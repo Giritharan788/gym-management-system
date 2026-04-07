@@ -90,6 +90,12 @@ const workoutPlanSchema = new mongoose.Schema(
     lastUpdatedAt: {
       type: Date,
       default: Date.now
+    },
+
+    // Demo protection
+    isSeeded: {
+      type: Boolean,
+      default: false
     }
   },
   {

@@ -3,7 +3,7 @@ import api from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
 import ProgressForm from './ProgressForm'
 import ProgressCharts from './ProgressCharts'
-import { Button, Badge, Card, Table, PageHeader, EmptyState, ConfirmModal, LoadingState } from '../../components/ui'
+import { Button, Badge, Card, Table, PageHeader, EmptyState, ConfirmModal, LoadingState, Toast } from '../../components/ui'
 import Pagination from '../../components/ui/Pagination'
 import { Plus, ChevronDown, ChevronUp, BarChart3, List, MessageSquare, Send } from 'lucide-react'
 
@@ -23,6 +23,7 @@ function ProgressPage() {
   const [commentLogId, setCommentLogId] = useState(null)
   const [commentText, setCommentText] = useState('')
   const [commentLoading, setCommentLoading] = useState(false)
+  const [toast, setToast] = useState(null)
 
   const [currentPage, setCurrentPage] = useState(1)
   const [pagination, setPagination] = useState({ totalPages: 1, totalLogs: 0 })
@@ -78,7 +79,11 @@ function ProgressPage() {
       await api.delete(`/progress/${confirmDelete}`)
       setConfirmDelete(null)
       fetchLogs()
-    } catch { setConfirmDelete(null) }
+    } catch (err) {
+      setConfirmDelete(null)
+      const isDemo = err.response?.data?.isDemo;
+      setToast({ message: err.response?.data?.message || 'Failed to delete progress log', type: isDemo ? 'demo' : 'error' })
+    }
   }
 
   const getMeasurementSummary = (measurements) => {
@@ -120,6 +125,7 @@ function ProgressPage() {
 
   return (
     <div>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {confirmDelete && (
         <ConfirmModal
           message="This will permanently delete this progress log."

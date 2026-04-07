@@ -107,6 +107,12 @@ const progressLogSchema = new mongoose.Schema(
       type: String,
       maxlength: [1000, 'Member notes cannot exceed 1000 characters'],
       default: ''
+    },
+
+    // Demo protection
+    isSeeded: {
+      type: Boolean,
+      default: false
     }
   },
   {

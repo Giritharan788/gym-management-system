@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import api from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
 import WorkoutPlanForm from './WorkoutPlanForm'
-import { Card, Badge, Button, PageHeader, EmptyState, ConfirmModal, LoadingState } from '../../components/ui'
+import { Card, Badge, Button, PageHeader, EmptyState, ConfirmModal, LoadingState, Toast } from '../../components/ui'
 import Pagination from '../../components/ui/Pagination'
 import { Plus, ChevronDown, ChevronUp } from 'lucide-react'
 
@@ -18,6 +18,7 @@ function WorkoutPage() {
   const [editData, setEditData] = useState(null)
   const [expandedPlanId, setExpandedPlanId] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null)
+  const [toast, setToast] = useState(null)
 
   const [currentPage, setCurrentPage] = useState(1)
   const [pagination, setPagination] = useState({ totalPages: 1, totalPlans: 0 })
@@ -74,7 +75,11 @@ function WorkoutPage() {
       await api.delete(`/workout-plans/${confirmDelete}`)
       setConfirmDelete(null)
       fetchPlans()
-    } catch { setConfirmDelete(null) }
+    } catch (err) {
+      setConfirmDelete(null)
+      const isDemo = err.response?.data?.isDemo;
+      setToast({ message: err.response?.data?.message || 'Failed to delete workout plan', type: isDemo ? 'demo' : 'error' })
+    }
   }
 
   const toggleExpand = (id) => setExpandedPlanId(expandedPlanId === id ? null : id)
@@ -89,6 +94,7 @@ function WorkoutPage() {
 
   return (
     <div>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {confirmDelete && (
         <ConfirmModal
           message="This will deactivate the workout plan."

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../../api/axios'
-import { FormModal, Input, Select, Textarea, Button, ErrorBanner } from '../../components/ui'
+import { FormModal, Input, Select, Textarea, Button, ErrorBanner, Toast } from '../../components/ui'
 import { Plus, Trash2 } from 'lucide-react'
 
 function WorkoutPlanForm({ onClose, onSuccess, editData, members }) {
@@ -12,6 +12,7 @@ function WorkoutPlanForm({ onClose, onSuccess, editData, members }) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [toast, setToast] = useState(null)
 
   useEffect(() => {
     if (editData) {
@@ -60,15 +61,21 @@ function WorkoutPlanForm({ onClose, onSuccess, editData, members }) {
       onSuccess()
       onClose()
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      if (err.response?.data?.isDemo) {
+        setToast({ message: err.response?.data?.message, type: 'demo' })
+      } else {
+        setError(err.response?.data?.message || 'Something went wrong')
+      }
     } finally { setLoading(false) }
   }
 
   const inputClass = "w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#000000] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
 
   return (
-    <FormModal title={editData ? 'Edit Workout Plan' : 'Create Workout Plan'} onClose={onClose} wide>
-      {error && <ErrorBanner message={error} />}
+    <>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      <FormModal title={editData ? 'Edit Workout Plan' : 'Create Workout Plan'} onClose={onClose} wide>
+        {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-5">
 
         {!editData && (
@@ -133,6 +140,7 @@ function WorkoutPlanForm({ onClose, onSuccess, editData, members }) {
         </div>
       </form>
     </FormModal>
+    </>
   )
 }
 

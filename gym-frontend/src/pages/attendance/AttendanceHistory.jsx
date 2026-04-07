@@ -61,7 +61,7 @@ function AttendanceHistory() {
 
   const fetchMembers = async () => {
     try {
-      const res = await api.get('/members')
+      const res = await api.get('/members', { params: { limit: 200 } })
       setMembers(res.data.data.members)
     } catch (err) {
       console.error('Failed to load members', err)
@@ -122,8 +122,13 @@ function AttendanceHistory() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-[#6B7280] uppercase tracking-wide">
-              {isAdmin ? 'Member' : 'My Member'}
+            <label className="text-xs font-bold text-[#6B7280] uppercase tracking-wide flex justify-between items-center">
+              <span>{isAdmin ? 'Member' : 'My Member'}</span>
+              {filters.memberId && !loading && (
+                <span className="text-[#2563EB] bg-[#2563EB]/10 normal-case px-2 py-0.5 rounded-md font-bold text-xs ml-2">
+                  {totalRecords} {totalRecords === 1 ? 'visit' : 'visits'}
+                </span>
+              )}
             </label>
             <select name="memberId" value={filters.memberId} onChange={handleFilterChange} className={inputClass}>
               <option value="">{isAdmin ? 'All Members' : 'All My Members'}</option>

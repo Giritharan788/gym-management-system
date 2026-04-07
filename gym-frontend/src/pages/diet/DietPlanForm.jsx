@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../../api/axios'
-import { FormModal, Input, Select, Textarea, Button, ErrorBanner } from '../../components/ui'
+import { FormModal, Input, Select, Textarea, Button, ErrorBanner, Toast } from '../../components/ui'
 
 // ── INDIAN MEAL PLAN TEMPLATES ──────────────────────────────────────
 const VEG_TEMPLATE = [
@@ -37,6 +37,7 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
   )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [toast, setToast] = useState(null)
   const [activeDay, setActiveDay] = useState(1)
 
   useEffect(() => {
@@ -77,15 +78,21 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
       onSuccess()
       onClose()
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      if (err.response?.data?.isDemo) {
+        setToast({ message: err.response?.data?.message, type: 'demo' })
+      } else {
+        setError(err.response?.data?.message || 'Something went wrong')
+      }
     } finally { setLoading(false) }
   }
 
   const currentDay = days[activeDay - 1]
 
   return (
-    <FormModal title={editData ? 'Edit Diet Plan' : 'Create Diet Plan'} onClose={onClose} wide>
-      {error && <ErrorBanner message={error} />}
+    <>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      <FormModal title={editData ? 'Edit Diet Plan' : 'Create Diet Plan'} onClose={onClose} wide>
+        {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-4">
 
         <div className="grid grid-cols-2 gap-4">
@@ -170,6 +177,7 @@ function DietPlanForm({ onClose, onSuccess, editData, members }) {
         </div>
       </form>
     </FormModal>
+    </>
   )
 }
 

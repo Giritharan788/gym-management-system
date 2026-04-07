@@ -51,35 +51,55 @@ const TRAINER_PROFILES = [
 ];
 
 const WORKOUT_TEMPLATES = [
-  // Weight Training / Powerlifting
+  // Template 0 — Weight Training / Powerlifting (Trainer: Vikram Singh)
   [
-    { dayName: 'Monday', workout: 'Chest & Triceps\n• Bench Press: 4×8\n• Incline Dumbbell Press: 3×10\n• Cable Flyes: 3×12\n• Tricep Dips: 3×12\n• Overhead Tricep Extension: 3×10' },
-    { dayName: 'Tuesday', workout: 'Back & Biceps\n• Deadlifts: 4×6\n• Barbell Rows: 4×8\n• Lat Pulldown: 3×10\n• Face Pulls: 3×15\n• Barbell Curls: 3×10' },
-    { dayName: 'Wednesday', workout: 'Legs & Core\n• Squats: 4×8\n• Leg Press: 3×10\n• Romanian Deadlifts: 3×10\n• Leg Curls: 3×12\n• Planks: 3×60s' },
-    { dayName: 'Thursday', workout: 'Shoulders & Arms\n• Overhead Press: 4×8\n• Lateral Raises: 3×12\n• Front Raises: 3×12\n• Hammer Curls: 3×10\n• Skull Crushers: 3×10' },
-    { dayName: 'Friday', workout: 'Full Body\n• Power Cleans: 4×5\n• Pull-ups: 4×8\n• Dumbbell Lunges: 3×12\n• Push-ups: 3×20\n• Hanging Leg Raises: 3×15' },
-    { dayName: 'Saturday', workout: 'Active Recovery\n• Light Jogging: 20 min\n• Foam Rolling: 15 min\n• Stretching: 15 min\n• Light mobility work' },
-    { dayName: 'Sunday', workout: 'Rest Day\n• Complete rest\n• Hydrate well\n• Focus on nutrition' },
+    { dayName: 'Monday', workout: 'Chest & Triceps\n• Flat Barbell Bench Press: 4×8\n• Incline Dumbbell Press: 3×10\n• Cable Flyes: 3×12\n• Tricep Dips (weighted): 3×10\n• Overhead Tricep Extension: 3×12\n• Tricep Rope Pushdown: 3×15' },
+    { dayName: 'Tuesday', workout: 'Back & Biceps\n• Conventional Deadlifts: 4×6\n• Barbell Bent-Over Rows: 4×8\n• Lat Pulldown (wide grip): 3×10\n• Seated Cable Rows: 3×10\n• Face Pulls: 3×15\n• Barbell Curls: 3×10\n• Hammer Curls: 3×12' },
+    { dayName: 'Wednesday', workout: 'Legs & Core\n• Barbell Back Squats: 4×8\n• Leg Press: 3×12\n• Romanian Deadlifts: 3×10\n• Walking Lunges: 3×12 each leg\n• Leg Curls: 3×12\n• Hanging Leg Raises: 3×15\n• Plank Hold: 3×60s' },
+    { dayName: 'Thursday', workout: 'Shoulders & Arms\n• Overhead Barbell Press: 4×8\n• Dumbbell Lateral Raises: 4×12\n• Rear Delt Flyes: 3×15\n• Barbell Curls: 3×10\n• Skull Crushers: 3×10\n• Cable Hammer Curls: 3×12' },
+    { dayName: 'Friday', workout: 'Full Body Power\n• Power Cleans: 4×5\n• Weighted Pull-ups: 4×6\n• Dumbbell Lunges: 3×10 each\n• Floor Press: 3×10\n• Farmer Walks: 3×40m\n• Ab Wheel Rollouts: 3×12' },
+    { dayName: 'Saturday', workout: 'Cardio & Active Recovery\n• Incline Treadmill Walk: 25 min\n• Foam Rolling: 15 min\n• Dynamic Stretching: 10 min\n• Light Mobility Work: 10 min' },
+    { dayName: 'Sunday', workout: 'Rest Day\n• Complete rest\n• Stay hydrated (3-4L water)\n• Focus on sleep (7-8 hours)\n• Prepare meals for the week' },
   ],
-  // Yoga / Flexibility
+  // Template 1 — Yoga / Flexibility (Trainer: Priya Sharma)
   [
-    { dayName: 'Monday', workout: 'Sun Salutations Flow\n• Surya Namaskar A: 5 rounds\n• Surya Namaskar B: 3 rounds\n• Warrior I, II, III sequences\n• Cool-down Savasana: 10 min' },
-    { dayName: 'Tuesday', workout: 'Hip Opening & Core\n• Pigeon Pose: 3 min each side\n• Frog Pose: 5 min\n• Boat Pose: 3×30s\n• Plank variations: 3×45s\n• Butterfly Stretch: 3 min' },
-    { dayName: 'Wednesday', workout: 'Backbends & Shoulders\n• Cobra Pose: 5 reps\n• Camel Pose: 3×30s\n• Bridge Pose: 3×45s\n• Shoulder stand: 3 min\n• Fish Pose: 2 min' },
-    { dayName: 'Thursday', workout: 'Balance & Inversions\n• Tree Pose: 2 min each side\n• Eagle Pose: 1 min each side\n• Headstand practice: 5 min\n• Crow Pose attempts: 5 min\n• Meditation: 10 min' },
-    { dayName: 'Friday', workout: 'Power Yoga\n• Chair Pose flows: 3 rounds\n• Warrior sequences: 4 rounds\n• Chaturanga push-ups: 3×10\n• Standing balance series\n• Deep stretch cooldown' },
+    { dayName: 'Monday', workout: 'Sun Salutations Flow\n• Surya Namaskar A: 5 rounds\n• Surya Namaskar B: 3 rounds\n• Warrior I, II, III sequences\n• Triangle Pose: 1 min each side\n• Cool-down Savasana: 10 min' },
+    { dayName: 'Tuesday', workout: 'Hip Opening & Core\n• Pigeon Pose: 3 min each side\n• Frog Pose: 5 min\n• Boat Pose: 3×30s\n• Plank Variations: 3×45s\n• Butterfly Stretch: 3 min\n• Low Lunge Twist: 2 min each' },
+    { dayName: 'Wednesday', workout: 'Backbends & Shoulders\n• Cobra Pose: 5 reps\n• Camel Pose: 3×30s\n• Bridge Pose: 3×45s\n• Shoulder Stand: 3 min\n• Fish Pose: 2 min\n• Puppy Pose: 3 min' },
+    { dayName: 'Thursday', workout: 'Balance & Inversions\n• Tree Pose: 2 min each side\n• Eagle Pose: 1 min each side\n• Headstand Practice: 5 min\n• Crow Pose Attempts: 5 min\n• Standing Half Moon: 1 min each\n• Meditation: 15 min' },
+    { dayName: 'Friday', workout: 'Power Yoga & Cardio\n• Chair Pose Flows: 3 rounds\n• Warrior Sequence Vinyasa: 4 rounds\n• Chaturanga Push-ups: 3×10\n• Jump-back Transitions: 10 reps\n• Standing Balance Series\n• Deep Stretch Cooldown: 10 min' },
     { dayName: 'Saturday', workout: 'Restorative Yoga\n• Supported Child Pose: 5 min\n• Legs Up the Wall: 10 min\n• Supported Fish Pose: 5 min\n• Reclined Twist: 3 min each side\n• Yoga Nidra: 20 min' },
-    { dayName: 'Sunday', workout: 'Pranayama & Meditation\n• Kapalbhati: 3 rounds\n• Anulom Vilom: 10 min\n• Bhramari: 5 min\n• Guided Meditation: 15 min' },
+    { dayName: 'Sunday', workout: 'Pranayama & Meditation (Rest)\n• Kapalbhati: 3 rounds\n• Anulom Vilom: 10 min\n• Bhramari: 5 min\n• Guided Meditation: 20 min\n• Gentle walking: 15 min' },
   ],
-  // CrossFit / HIIT
+  // Template 2 — CrossFit / HIIT (Trainer: Arjun Reddy)
   [
-    { dayName: 'Monday', workout: 'WOD: Fran\n• 21-15-9:\n  Thrusters (40kg)\n  Pull-ups\n• Time cap: 10 min\n• Cash-out: 50 sit-ups' },
-    { dayName: 'Tuesday', workout: 'Strength Day\n• Back Squat: 5×5 heavy\n• Strict Press: 5×5\n• Pendlay Rows: 4×8\n• Accessory work: 15 min' },
-    { dayName: 'Wednesday', workout: 'WOD: Cindy\n• 20 min AMRAP:\n  5 Pull-ups\n  10 Push-ups\n  15 Air Squats\n• Record total rounds' },
-    { dayName: 'Thursday', workout: 'Olympic Lifting\n• Snatch: 5×3\n• Clean & Jerk: 5×2\n• Front Squat: 4×5\n• Handstand practice: 10 min' },
-    { dayName: 'Friday', workout: 'WOD: Fight Gone Bad\n• 3 rounds, 1 min each:\n  Wall Balls\n  SDLHP\n  Box Jumps\n  Push Press\n  Row (calories)\n• 1 min rest between rounds' },
-    { dayName: 'Saturday', workout: 'Team WOD / Partner\n• 30 min partner workout\n• Mix of rowing, burpees,\n  kettlebell swings, box jumps\n• Alternate every 2 min' },
-    { dayName: 'Sunday', workout: 'Mobility & Recovery\n• Lacrosse ball work: 15 min\n• Banded stretching: 15 min\n• Light swim or walk: 20 min' },
+    { dayName: 'Monday', workout: 'WOD: Fran\n• 21-15-9 reps of:\n  — Thrusters (40kg)\n  — Pull-ups\n• Time Cap: 10 min\n• Cash-out: 50 Sit-ups\n• Cool-down stretch: 5 min' },
+    { dayName: 'Tuesday', workout: 'Strength Day\n• Back Squat: 5×5 (heavy)\n• Strict Press: 5×5\n• Pendlay Rows: 4×8\n• Weighted Dips: 3×8\n• Accessory Work: 15 min' },
+    { dayName: 'Wednesday', workout: 'WOD: Cindy\n• 20 min AMRAP:\n  — 5 Pull-ups\n  — 10 Push-ups\n  — 15 Air Squats\n• Record total rounds\n• Mobility cool-down: 10 min' },
+    { dayName: 'Thursday', workout: 'Olympic Lifting\n• Snatch: 5×3\n• Clean & Jerk: 5×2\n• Front Squat: 4×5\n• Handstand Walk Practice: 10 min\n• Core Work: 10 min' },
+    { dayName: 'Friday', workout: 'WOD: Fight Gone Bad\n• 3 rounds, 1 min each station:\n  — Wall Balls (9kg)\n  — Sumo Deadlift High Pull\n  — Box Jumps (20")\n  — Push Press (30kg)\n  — Row (calories)\n• 1 min rest between rounds' },
+    { dayName: 'Saturday', workout: 'Cardio & Conditioning\n• 400m Run x 4 (rest 90s between)\n• 30 Burpees for time\n• 2km Row at moderate pace\n• Foam rolling: 10 min' },
+    { dayName: 'Sunday', workout: 'Rest & Mobility\n• Lacrosse Ball Work: 15 min\n• Banded Stretching: 15 min\n• Light Walk or Swim: 20 min\n• Focus on nutrition and sleep' },
+  ],
+  // Template 3 — Cardio / Weight Loss (Trainer: Sneha Kapoor)
+  [
+    { dayName: 'Monday', workout: 'HIIT Cardio Circuit\n• Jump Rope: 3×3 min\n• Burpees: 4×15\n• Mountain Climbers: 4×30s\n• High Knees: 4×30s\n• Box Jumps: 3×12\n• Battle Ropes: 3×30s\n• Cool-down walk: 5 min' },
+    { dayName: 'Tuesday', workout: 'Full Body Fat Burn\n• Goblet Squats: 3×15\n• Dumbbell Deadlifts: 3×12\n• Push-ups: 3×15\n• Bent-Over Rows (light): 3×12\n• Plank: 3×45s\n• Jumping Jacks: 3×40\n• Treadmill Walk: 15 min' },
+    { dayName: 'Wednesday', workout: 'Steady-State Cardio\n• Treadmill Incline Walk: 30 min (6% incline, 6 km/h)\n• Cycling: 20 min (moderate)\n• Stretching & Cool-down: 10 min' },
+    { dayName: 'Thursday', workout: 'Circuit Training\n• Kettlebell Swings: 4×20\n• TRX Rows: 3×12\n• Step-ups: 3×12 each\n• Medicine Ball Slams: 3×15\n• Bicycle Crunches: 3×20\n• Sprint Intervals on Bike: 10×30s on/30s off' },
+    { dayName: 'Friday', workout: 'Lower Body & Cardio\n• Walking Lunges: 3×15 each\n• Leg Press (moderate): 3×15\n• Calf Raises: 3×20\n• Stair Climber: 15 min\n• Treadmill Jog: 15 min\n• Stretching: 10 min' },
+    { dayName: 'Saturday', workout: 'Active Recovery & Light Cardio\n• Brisk Walking Outdoors: 30 min\n• Yoga Sun Salutations: 10 min\n• Foam Rolling: 15 min\n• Light Stretching: 10 min' },
+    { dayName: 'Sunday', workout: 'Rest Day\n• Complete rest\n• Light walking if desired\n• Stay hydrated\n• Meal prep for the week' },
+  ],
+  // Template 4 — Bodybuilding / Strength Training (Trainer: Deepak Verma)
+  [
+    { dayName: 'Monday', workout: 'Chest Day\n• Flat Barbell Bench Press: 4×10\n• Incline Dumbbell Press: 4×10\n• Decline Bench Press: 3×10\n• Dumbbell Flyes: 3×12\n• Cable Crossovers: 3×15\n• Push-ups to Failure: 2 sets' },
+    { dayName: 'Tuesday', workout: 'Back Day\n• Barbell Rows: 4×10\n• Wide-Grip Lat Pulldowns: 4×10\n• Seated Cable Row (close grip): 3×12\n• T-Bar Row: 3×10\n• Straight-Arm Pulldown: 3×12\n• Hyperextensions: 3×15' },
+    { dayName: 'Wednesday', workout: 'Legs Day\n• Barbell Squats: 4×10\n• Leg Press: 4×12\n• Hack Squats: 3×10\n• Leg Extensions: 3×15\n• Lying Leg Curls: 3×12\n• Standing Calf Raises: 4×15\n• Seated Calf Raises: 3×20' },
+    { dayName: 'Thursday', workout: 'Shoulders & Traps\n• Seated Dumbbell Press: 4×10\n• Lateral Raises: 4×12\n• Front Raises: 3×12\n• Rear Delt Machine: 3×15\n• Barbell Shrugs: 4×12\n• Face Pulls: 3×15' },
+    { dayName: 'Friday', workout: 'Arms Day\n• Barbell Curls: 4×10\n• Preacher Curls: 3×10\n• Incline Dumbbell Curls: 3×12\n• Close-Grip Bench Press: 4×10\n• Overhead Tricep Extension: 3×12\n• Tricep Rope Pushdown: 3×15\n• Wrist Curls: 3×15' },
+    { dayName: 'Saturday', workout: 'Cardio & Abs\n• Treadmill Walk (incline): 20 min\n• Cycling: 15 min\n• Hanging Leg Raises: 4×15\n• Cable Crunches: 3×20\n• Russian Twists: 3×20\n• Plank Hold: 3×60s' },
+    { dayName: 'Sunday', workout: 'Rest Day\n• Complete rest — muscles grow during recovery\n• Aim for 8 hours sleep\n• High protein meals\n• Light stretching if sore' },
   ],
 ];
 
@@ -100,11 +120,11 @@ const NON_VEG_MEALS = {
 };
 
 const ANNOUNCEMENTS = [
-  { title: 'Gym Timings Updated', content: 'Starting next week, the gym will open at 5:30 AM instead of 6:00 AM. Evening hours remain unchanged (closes at 10 PM).', priority: 'important' },
-  { title: 'New Equipment Arrived!', content: 'We have added new cable machines, adjustable benches, and a full set of competition-grade bumper plates. Come try them out!', priority: 'normal' },
-  { title: 'Annual Maintenance Closure', content: 'The gym will be closed on April 15th for annual deep cleaning and equipment maintenance. We apologize for the inconvenience.', priority: 'urgent' },
-  { title: 'Yoga Workshop This Saturday', content: 'Free yoga workshop this Saturday at 7 AM conducted by trainer Priya Sharma. All members are welcome. Bring your own mat.', priority: 'normal' },
-  { title: 'Monthly Fitness Challenge', content: 'March challenge: Complete 5000 push-ups by month end! Track daily on the notice board. Top 3 winners get a free month extension.', priority: 'important' },
+  { title: 'Gym Timings Updated', content: 'Starting next week, the gym will open at 5:30 AM instead of 6:00 AM. Evening hours remain unchanged (closes at 10 PM).', priority: 'medium' },
+  { title: 'New Equipment Arrived!', content: 'We have added new cable machines, adjustable benches, and a full set of competition-grade bumper plates. Come try them out!', priority: 'low' },
+  { title: 'Annual Maintenance Closure', content: 'The gym will be closed on April 15th for annual deep cleaning and equipment maintenance. We apologize for the inconvenience.', priority: 'high' },
+  { title: 'Yoga Workshop This Saturday', content: 'Free yoga workshop this Saturday at 7 AM conducted by trainer Priya Sharma. All members are welcome. Bring your own mat.', priority: 'low' },
+  { title: 'Monthly Fitness Challenge', content: 'March challenge: Complete 5000 push-ups by month end! Track daily on the notice board. Top 3 winners get a free month extension.', priority: 'medium' },
 ];
 
 // ── Main Seed Function ─────────────────────
@@ -199,6 +219,7 @@ async function seed() {
         employmentType: 'full-time',
         maxMembers: 15,
         currentMembers: MEMBERS_PER_TRAINER,
+        isSeeded: true,
       });
       trainerUsers.push(user);
       trainerProfiles.push(profile);
@@ -257,6 +278,7 @@ async function seed() {
         medicalConditions: i % 7 === 0 ? ['Mild asthma'] : [],
         emergencyContact: { name: `Parent of ${firstName}`, phone: `+91 ${rand(70000, 99999)} ${rand(10000, 99999)}` },
         memberCode: 1001 + i,
+        isSeeded: true,
       });
 
       memberUsers.push(user);
@@ -271,11 +293,11 @@ async function seed() {
     const today = new Date();
 
     for (let m = 0; m < TOTAL_MEMBERS; m++) {
-      // Decide attendance pattern
+      // 70% of members are consistent gym-goers, 20% moderate, 10% rare
       let attendProb;
-      if (m < 15) attendProb = 0.85;       // Consistent (25+ days)
-      else if (m < 35) attendProb = 0.45;   // Inconsistent (12-16 days)
-      else attendProb = 0.12;               // Rare (3-5 days)
+      if (m < 35) attendProb = 0.75 + Math.random() * 0.15;   // 75-90% → ~22-27 days (consistent)
+      else if (m < 45) attendProb = 0.45 + Math.random() * 0.1; // 45-55% → ~13-16 days (moderate)
+      else attendProb = 0.15 + Math.random() * 0.1;             // 15-25% → ~4-7 days (rare)
 
       for (let d = 0; d < 30; d++) {
         if (Math.random() > attendProb) continue; // Skip this day
@@ -346,6 +368,7 @@ async function seed() {
           } : {},
           memberNotes: d === 0 ? 'Starting my fitness journey!' : (d % 9 === 0 ? 'Feeling stronger this week!' : ''),
           trainerNotes: d % 12 === 0 ? 'Good progress, keep it up! Increase protein intake.' : '',
+          isSeeded: true,
         });
       }
     }
@@ -372,6 +395,7 @@ async function seed() {
         })),
         generalNotes: `Customized plan by ${TRAINER_PROFILES[trainerIdx].name}. Focus on proper form and progressive overload.`,
         isActive: true,
+        isSeeded: true,
       });
     }
     await WorkoutPlan.insertMany(workoutDocs);
@@ -407,6 +431,7 @@ async function seed() {
         days: vegDays,
         generalNotes: 'Pure vegetarian diet. Drink 3-4 liters water daily. Avoid processed sugar.',
         isActive: true,
+        isSeeded: true,
       });
 
       // Create NON-VEG plan
@@ -431,6 +456,7 @@ async function seed() {
         days: nonvegDays,
         generalNotes: 'High protein diet with lean meats. Drink 3-4 liters water daily. Limit oil usage.',
         isActive: true,
+        isSeeded: true,
       });
     }
     await DietPlan.insertMany(dietDocs);
@@ -443,6 +469,7 @@ async function seed() {
         ...a,
         orgId: org._id,
         createdBy: adminUser._id,
+        isSeeded: true,
       });
     }
     console.log(`✅ ${ANNOUNCEMENTS.length} announcements created.\n`);

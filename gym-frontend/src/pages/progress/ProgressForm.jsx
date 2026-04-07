@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import api from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
-import { FormModal, Input, Textarea, Button, ErrorBanner } from '../../components/ui'
+import { FormModal, Input, Textarea, Button, ErrorBanner, Toast } from '../../components/ui'
 
 function ProgressForm({ onClose, onSuccess, editData, members, myMemberId }) {
   const { user } = useAuth()
@@ -16,6 +16,7 @@ function ProgressForm({ onClose, onSuccess, editData, members, myMemberId }) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [toast, setToast] = useState(null)
 
   useEffect(() => {
     if (editData) {
@@ -64,13 +65,19 @@ function ProgressForm({ onClose, onSuccess, editData, members, myMemberId }) {
       onSuccess()
       onClose()
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      if (err.response?.data?.isDemo) {
+        setToast({ message: err.response?.data?.message, type: 'demo' })
+      } else {
+        setError(err.response?.data?.message || 'Something went wrong')
+      }
     } finally { setLoading(false) }
   }
 
   return (
-    <FormModal title={editData ? 'Edit Progress Log' : 'Log My Progress'} onClose={onClose}>
-      {error && <ErrorBanner message={error} />}
+    <>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      <FormModal title={editData ? 'Edit Progress Log' : 'Log My Progress'} onClose={onClose}>
+        {error && <ErrorBanner message={error} />}
       <form onSubmit={handleSubmit} className="space-y-4">
 
         <div className="grid grid-cols-2 gap-4">
@@ -97,6 +104,7 @@ function ProgressForm({ onClose, onSuccess, editData, members, myMemberId }) {
         </div>
       </form>
     </FormModal>
+    </>
   )
 }
 
