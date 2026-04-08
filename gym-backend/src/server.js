@@ -30,7 +30,7 @@ connectDatabase();
 
 app.use(helmet());
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175'],
+  origin: ['http://localhost:5173', 'https://main.d3eat9hzbenu5g.amplifyapp.com', 'http://localhost:5174', 'http://localhost:5175'],
   credentials: true
 }));
 app.use(express.json({ limit: '10kb' }));
