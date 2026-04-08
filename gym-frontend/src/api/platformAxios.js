@@ -3,8 +3,10 @@
 
 import axios from 'axios'
 
+const PLATFORM_API_URL = import.meta.env.VITE_PLATFORM_API_URL || 'http://localhost:5000/api/platform';
+
 const platformApi = axios.create({
-  baseURL: 'http://localhost:5000/api/platform',
+  baseURL: PLATFORM_API_URL,
   withCredentials: true,
 })
 
@@ -60,7 +62,7 @@ platformApi.interceptors.response.use(
 
       try {
         const res = await axios.post(
-          'http://localhost:5000/api/platform/refresh',
+          `${PLATFORM_API_URL}/refresh`,
           {},
           { withCredentials: true }
         )

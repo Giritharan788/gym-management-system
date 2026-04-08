@@ -2,7 +2,7 @@
 node_modules/
 
 # Environment variables (CRITICAL - never commit this)
-# .env
+.env
 
 # Logs
 logs/
