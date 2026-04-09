@@ -35,7 +35,8 @@ app.use(cors({
     'https://main.d3eat9hzbenu5g.amplifyapp.com', 
     'http://localhost:5174', 
     'http://localhost:5175',
-    'https://gym-management-system-gules-eight.vercel.app'
+    'https://gym-management-system-gules-eight.vercel.app',
+    'https://gym-management-system-paibbaqam-hbkgiri59-3810s-projects.vercel.app'
   ],
   credentials: true
 }));
