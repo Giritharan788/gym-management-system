@@ -90,13 +90,13 @@ function MemberForm({ onClose, onSuccess, editData }) {
 
           <div className="mt-6 bg-[#000000] text-white border border-[#000000] rounded-2xl p-5">
             <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest mb-2">
-              Kiosk Member Code
+              Reception Member Code
             </p>
             <p className="text-5xl font-black text-white tracking-widest">
               {createdMember.memberCode ?? '—'}
             </p>
             <p className="text-xs text-white/60 font-medium mt-2">
-              Share this code with the member for kiosk check-in
+              Share this code with the member for reception check-in
             </p>
           </div>
 

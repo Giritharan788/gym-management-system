@@ -40,7 +40,8 @@ function TrainersPage() {
 
   const filtered = trainers.filter(t =>
     t.userId?.name?.toLowerCase().includes(search.toLowerCase()) ||
-    t.userId?.email?.toLowerCase().includes(search.toLowerCase())
+    t.userId?.email?.toLowerCase().includes(search.toLowerCase()) ||
+    String(t.trainerCode || '').includes(search)
   )
 
   const navigate = useNavigate()
@@ -81,18 +82,23 @@ function TrainersPage() {
         <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280]" />
         <input
           type="text"
-          placeholder="Search by name or email..."
+          placeholder="Search by name, email, or code..."
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="w-full bg-white border border-[#E5E7EB] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#000000] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
         />
       </div>
 
-      <Table headers={['Name', 'Email', 'Specialization', 'Employment', 'Members', 'Actions']}>
+      <Table headers={['Name', 'Email', 'Code', 'Specialization', 'Employment', 'Members', 'Actions']}>
         {filtered.length === 0 ? <EmptyState message="No trainers found" /> : filtered.map(trainer => (
           <tr key={trainer._id} className="hover:bg-[#F8F9FA] transition-colors">
             <td className="px-6 py-4 font-semibold text-[#000000] text-sm">{trainer.userId?.name}</td>
             <td className="px-6 py-4 text-[#6B7280] text-sm">{trainer.userId?.email}</td>
+            <td className="px-6 py-4">
+              {trainer.trainerCode
+                ? <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#000000] text-white text-sm font-black tracking-widest">{trainer.trainerCode}</span>
+                : <span className="text-[#6B7280] text-xs">—</span>}
+            </td>
             <td className="px-6 py-4 text-[#6B7280] text-sm font-medium">{trainer.specialization?.join(', ')}</td>
             <td className="px-6 py-4">
               <Badge variant={employmentVariant(trainer.employmentType)}>{trainer.employmentType}</Badge>

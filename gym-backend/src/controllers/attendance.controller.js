@@ -3,7 +3,9 @@
 // ============================================
 
 const Attendance = require('../models/Attendance');
+const TrainerAttendance = require('../models/TrainerAttendance');
 const Member = require('../models/Member');
+const Trainer = require('../models/Trainer');
 const User = require('../models/User');
 
 
@@ -429,16 +431,34 @@ const searchMemberForCheckIn = async (req, res) => {
     }).limit(10);
 
     const userIds = users.map(u => u._id);
-    const members = await Member.find({
-      userId: { $in: userIds },
-      orgId,
-      isActive: true
-    }).populate('userId', 'name email');
+
+    // Also search by memberCode if query is numeric
+    const isNumeric = /^\d+$/.test(query);
+    let memberQuery;
+    if (isNumeric) {
+      memberQuery = {
+        orgId,
+        isActive: true,
+        $or: [
+          { userId: { $in: userIds } },
+          { memberCode: parseInt(query) }
+        ]
+      };
+    } else {
+      memberQuery = {
+        userId: { $in: userIds },
+        orgId,
+        isActive: true
+      };
+    }
+
+    const members = await Member.find(memberQuery).populate('userId', 'name email');
 
     const results = members.map(member => ({
       memberId: member._id,
       name: member.userId.name,
       email: member.userId.email,
+      memberCode: member.memberCode,
       membershipStatus: member.membershipStatus,
       subscriptionEnd: member.subscriptionEnd,
       isExpired: member.isExpired,
@@ -596,6 +616,384 @@ const kioskCheckInOut = async (req, res) => {
 
 
 // ============================================
+// TRAINER KIOSK CHECK-IN / CHECK-OUT (by code)
+// ============================================
+
+const trainerKioskCheckInOut = async (req, res) => {
+  try {
+    const { trainerCode, orgId } = req.body;
+
+    if (!trainerCode || !orgId) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Trainer code and organization ID are required'
+      });
+    }
+
+    const trainer = await Trainer.findOne({
+      trainerCode: parseInt(trainerCode),
+      orgId,
+      isActive: true
+    }).populate('userId', 'name email');
+
+    if (!trainer) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'Invalid trainer code. Please try again.'
+      });
+    }
+
+    const now = new Date();
+    const date = now.toISOString().split('T')[0];
+    const time = now.toTimeString().split(' ')[0];
+
+    // Look for an open record (trainer is currently inside)
+    const openRecord = await TrainerAttendance.findOne({
+      trainerId: trainer._id,
+      date,
+      checkOutTime: null
+    });
+
+    if (!openRecord) {
+      // Check if completed session today
+      const completedRecord = await TrainerAttendance.findOne({
+        trainerId: trainer._id,
+        date,
+        checkOutTime: { $ne: null }
+      });
+
+      if (completedRecord) {
+        return res.status(400).json({
+          status: 'error',
+          message: `${trainer.userId.name} has already completed a session today.`
+        });
+      }
+
+      // No record → CHECK IN
+      const attendance = await TrainerAttendance.create({
+        trainerId: trainer._id,
+        orgId,
+        date,
+        checkInTime: time,
+        markedBy: null
+      });
+
+      return res.status(201).json({
+        status: 'success',
+        action: 'check-in',
+        message: `Welcome, ${trainer.userId.name}!`,
+        data: {
+          trainerName: trainer.userId.name,
+          checkInTime: time,
+          attendanceId: attendance._id
+        }
+      });
+
+    } else {
+      // Open record → CHECK OUT
+      await openRecord.markCheckOut(time);
+
+      return res.status(200).json({
+        status: 'success',
+        action: 'check-out',
+        message: `Goodbye, ${trainer.userId.name}! See you soon.`,
+        data: {
+          trainerName: trainer.userId.name,
+          checkInTime: openRecord.checkInTime,
+          checkOutTime: time,
+          sessionDuration: openRecord.sessionDuration
+        }
+      });
+    }
+
+  } catch (error) {
+    console.error('Trainer kiosk error:', error);
+    if (error.code === 11000) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Trainer has already completed a session today.'
+      });
+    }
+    res.status(500).json({
+      status: 'error',
+      message: 'Something went wrong. Please try again.'
+    });
+  }
+};
+
+
+// ============================================
+// TRAINER ATTENDANCE — CHECK IN
+// ============================================
+
+const checkInTrainer = async (req, res) => {
+  try {
+    const { trainerId } = req.body;
+    const orgId = req.user.orgId;
+    const adminId = req.user.userId;
+
+    if (!trainerId) {
+      return res.status(400).json({ status: 'error', message: 'Trainer ID is required' });
+    }
+
+    const trainer = await Trainer.findOne({ _id: trainerId, orgId, isActive: true })
+      .populate('userId', 'name email');
+
+    if (!trainer) {
+      return res.status(404).json({ status: 'error', message: 'Trainer not found' });
+    }
+
+    const now = new Date();
+    const date = now.toISOString().split('T')[0];
+    const checkInTime = now.toTimeString().split(' ')[0];
+
+    const existing = await TrainerAttendance.findOne({ trainerId, date });
+    if (existing) {
+      return res.status(409).json({
+        status: 'error',
+        message: 'Trainer already checked in today',
+        checkInTime: existing.checkInTime,
+        attendance: existing
+      });
+    }
+
+    const attendance = await TrainerAttendance.create({
+      trainerId,
+      orgId,
+      date,
+      checkInTime,
+      markedBy: adminId
+    });
+
+    const populated = await TrainerAttendance.findById(attendance._id)
+      .populate({ path: 'trainerId', populate: { path: 'userId', select: 'name email' } })
+      .populate('markedBy', 'name');
+
+    res.status(201).json({
+      status: 'success',
+      message: 'Trainer checked in successfully',
+      data: {
+        attendance: populated,
+        trainerName: trainer.userId.name,
+        checkInTime
+      }
+    });
+  } catch (error) {
+    console.error('Trainer check-in error:', error);
+    if (error.code === 11000) {
+      return res.status(409).json({ status: 'error', message: 'Trainer already checked in today' });
+    }
+    res.status(500).json({ status: 'error', message: 'Failed to check in trainer' });
+  }
+};
+
+
+// ============================================
+// TRAINER ATTENDANCE — CHECK OUT
+// ============================================
+
+const checkOutTrainer = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const orgId = req.user.orgId;
+
+    const attendance = await TrainerAttendance.findOne({ _id: id, orgId });
+    if (!attendance) {
+      return res.status(404).json({ status: 'error', message: 'Trainer attendance record not found' });
+    }
+
+    if (attendance.checkOutTime) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Trainer already checked out',
+        checkOutTime: attendance.checkOutTime
+      });
+    }
+
+    const now = new Date();
+    const checkOutTime = now.toTimeString().split(' ')[0];
+    await attendance.markCheckOut(checkOutTime);
+
+    const updated = await TrainerAttendance.findById(id)
+      .populate({ path: 'trainerId', populate: { path: 'userId', select: 'name email' } })
+      .populate('markedBy', 'name');
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Trainer checked out successfully',
+      data: { attendance: updated, sessionDuration: updated.sessionDuration }
+    });
+  } catch (error) {
+    console.error('Trainer check-out error:', error);
+    res.status(500).json({ status: 'error', message: 'Failed to check out trainer' });
+  }
+};
+
+
+// ============================================
+// TRAINER — GET TODAY'S ATTENDANCE
+// ============================================
+
+const getTodayTrainerAttendance = async (req, res) => {
+  try {
+    const orgId = req.user.orgId;
+    const attendances = await TrainerAttendance.findTodayByOrg(orgId);
+    const currentlyInGym = attendances.filter(a => a.checkOutTime === null);
+    const checkedOut = attendances.filter(a => a.checkOutTime !== null);
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        today: new Date().toISOString().split('T')[0],
+        totalCheckIns: attendances.length,
+        currentlyInGym: currentlyInGym.length,
+        checkedOut: checkedOut.length,
+        attendances: { all: attendances, currentlyInGym, checkedOut }
+      }
+    });
+  } catch (error) {
+    console.error('Get today trainer attendance error:', error);
+    res.status(500).json({ status: 'error', message: "Failed to retrieve today's trainer attendance" });
+  }
+};
+
+
+// ============================================
+// TRAINER — CURRENTLY IN GYM
+// ============================================
+
+const getCurrentTrainersInGym = async (req, res) => {
+  try {
+    const orgId = req.user.orgId;
+    const trainersInGym = await TrainerAttendance.findCurrentlyInGym(orgId);
+    res.status(200).json({
+      status: 'success',
+      data: { count: trainersInGym.length, members: trainersInGym }
+    });
+  } catch (error) {
+    console.error('Get currently in gym trainers error:', error);
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve current trainers' });
+  }
+};
+
+
+// ============================================
+// TRAINER — ALL ATTENDANCE (WITH FILTERS)
+// ============================================
+
+const getAllTrainerAttendance = async (req, res) => {
+  try {
+    const orgId = req.user.orgId;
+    const { trainerId, startDate, endDate, page = 1, limit = 50 } = req.query;
+
+    let query = { orgId };
+    if (trainerId) query.trainerId = trainerId;
+    if (startDate && endDate) query.date = { $gte: startDate, $lte: endDate };
+    else if (startDate) query.date = { $gte: startDate };
+    else if (endDate) query.date = { $lte: endDate };
+
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    const attendances = await TrainerAttendance.find(query)
+      .populate({ path: 'trainerId', populate: { path: 'userId', select: 'name email' } })
+      .populate('markedBy', 'name')
+      .sort({ date: -1, checkInTime: -1 })
+      .skip(skip)
+      .limit(parseInt(limit));
+
+    const totalRecords = await TrainerAttendance.countDocuments(query);
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        attendances,
+        pagination: {
+          currentPage: parseInt(page),
+          totalPages: Math.ceil(totalRecords / parseInt(limit)),
+          totalRecords,
+          recordsPerPage: parseInt(limit)
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Get all trainer attendance error:', error);
+    res.status(500).json({ status: 'error', message: 'Failed to retrieve trainer attendance records' });
+  }
+};
+
+
+// ============================================
+// TRAINER — SEARCH FOR CHECK-IN
+// ============================================
+
+const searchTrainerForCheckIn = async (req, res) => {
+  try {
+    const orgId = req.user.orgId;
+    const { query } = req.query;
+
+    if (!query || query.length < 2) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Search query must be at least 2 characters'
+      });
+    }
+
+    const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    const users = await User.find({
+      orgId,
+      role: 'trainer',
+      isActive: true,
+      $or: [
+        { name: { $regex: safeQuery, $options: 'i' } },
+        { email: { $regex: safeQuery, $options: 'i' } }
+      ]
+    }).limit(10);
+
+    const userIds = users.map(u => u._id);
+
+    // Also search by trainerCode if query is numeric
+    const isNumeric = /^\d+$/.test(query);
+    let trainerQuery;
+    if (isNumeric) {
+      trainerQuery = {
+        orgId,
+        isActive: true,
+        $or: [
+          { userId: { $in: userIds } },
+          { trainerCode: parseInt(query) }
+        ]
+      };
+    } else {
+      trainerQuery = {
+        userId: { $in: userIds },
+        orgId,
+        isActive: true
+      };
+    }
+
+    const trainers = await Trainer.find(trainerQuery).populate('userId', 'name email');
+
+    const results = trainers.map(trainer => ({
+      trainerId: trainer._id,
+      name: trainer.userId.name,
+      email: trainer.userId.email,
+      trainerCode: trainer.trainerCode,
+      specialization: trainer.specialization
+    }));
+
+    res.status(200).json({
+      status: 'success',
+      data: { results, count: results.length }
+    });
+  } catch (error) {
+    console.error('Search trainer error:', error);
+    res.status(500).json({ status: 'error', message: 'Failed to search trainers' });
+  }
+};
+
+
+// ============================================
 // EXPORT
 // ============================================
 
@@ -609,5 +1007,12 @@ module.exports = {
   getMyAttendance,
   getAttendanceStats,
   searchMemberForCheckIn,
-  kioskCheckInOut
+  kioskCheckInOut,
+  trainerKioskCheckInOut,
+  checkInTrainer,
+  checkOutTrainer,
+  getTodayTrainerAttendance,
+  getCurrentTrainersInGym,
+  getAllTrainerAttendance,
+  searchTrainerForCheckIn
 };

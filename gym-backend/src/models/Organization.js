@@ -213,6 +213,7 @@ organizationSchema.pre('deleteOne', { document: true, query: false }, async func
   const Member       = require('./Member');
   const Trainer      = require('./Trainer');
   const Attendance   = require('./Attendance');
+  const TrainerAttendance = require('./TrainerAttendance');
   const DietPlan     = require('./DietPlan');
   const WorkoutPlan  = require('./WorkoutPlan');
   const ProgressLog  = require('./ProgressLog');
@@ -225,6 +226,7 @@ organizationSchema.pre('deleteOne', { document: true, query: false }, async func
     Member.deleteMany({ orgId }),
     Trainer.deleteMany({ orgId }),
     Attendance.deleteMany({ orgId }),
+    TrainerAttendance.deleteMany({ orgId }),
     DietPlan.deleteMany({ orgId }),
     WorkoutPlan.deleteMany({ orgId }),
     ProgressLog.deleteMany({ orgId }),

@@ -17,8 +17,14 @@ const {
   getMyAttendance,
   getAttendanceStats,
   searchMemberForCheckIn,
-  kioskCheckInOut           // ← add this
-
+  kioskCheckInOut,
+  trainerKioskCheckInOut,
+  checkInTrainer,
+  checkOutTrainer,
+  getTodayTrainerAttendance,
+  getCurrentTrainersInGym,
+  getAllTrainerAttendance,
+  searchTrainerForCheckIn
 } = require('../controllers/attendance.controller');
 
 // Import middleware
@@ -30,13 +36,65 @@ const { authenticate, authorize } = require('../middleware/auth');
 // ============================================
 
 
-
-
 router.post(
   '/kiosk',
   authenticate,
   authorize(['admin']),
   kioskCheckInOut
+);
+
+router.post(
+  '/trainer/kiosk',
+  authenticate,
+  authorize(['admin']),
+  trainerKioskCheckInOut
+);
+
+
+// ============================================
+// TRAINER ATTENDANCE ROUTES (Admin only)
+// ============================================
+
+router.get(
+  '/trainer/search',
+  authenticate,
+  authorize(['admin']),
+  searchTrainerForCheckIn
+);
+
+router.post(
+  '/trainer/check-in',
+  authenticate,
+  authorize(['admin']),
+  checkInTrainer
+);
+
+router.patch(
+  '/trainer/:id/check-out',
+  authenticate,
+  authorize(['admin']),
+  checkOutTrainer
+);
+
+router.get(
+  '/trainer/today',
+  authenticate,
+  authorize(['admin']),
+  getTodayTrainerAttendance
+);
+
+router.get(
+  '/trainer/current',
+  authenticate,
+  authorize(['admin']),
+  getCurrentTrainersInGym
+);
+
+router.get(
+  '/trainer',
+  authenticate,
+  authorize(['admin']),
+  getAllTrainerAttendance
 );
 
 /**

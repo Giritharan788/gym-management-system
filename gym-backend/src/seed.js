@@ -12,6 +12,7 @@ const User = require('./models/User');
 const Member = require('./models/Member');
 const Trainer = require('./models/Trainer');
 const Attendance = require('./models/Attendance');
+const TrainerAttendance = require('./models/TrainerAttendance');
 const ProgressLog = require('./models/ProgressLog');
 const WorkoutPlan = require('./models/WorkoutPlan');
 const DietPlan = require('./models/DietPlan');
@@ -142,6 +143,7 @@ async function seed() {
       Member.deleteMany({}),
       Trainer.deleteMany({}),
       Attendance.deleteMany({}),
+      TrainerAttendance.deleteMany({}),
       ProgressLog.deleteMany({}),
       WorkoutPlan.deleteMany({}),
       DietPlan.deleteMany({}),
@@ -219,6 +221,7 @@ async function seed() {
         employmentType: 'full-time',
         maxMembers: 15,
         currentMembers: MEMBERS_PER_TRAINER,
+        trainerCode: 1001 + i,
         isSeeded: true,
       });
       trainerUsers.push(user);
@@ -324,7 +327,45 @@ async function seed() {
       }
     }
     await Attendance.insertMany(attendanceDocs);
-    console.log(`✅ ${attendanceDocs.length} attendance records created.\n`);
+    console.log(`✅ ${attendanceDocs.length} member attendance records created.\n`);
+
+    // ── Step 6b: 30 Days Trainer Attendance ──
+    console.log('📅 Generating 30 days of trainer attendance...');
+    const trainerAttendanceDocs = [];
+
+    for (let t = 0; t < TOTAL_TRAINERS; t++) {
+      // Trainers are very consistent — 85-95% attendance
+      const attendProb = 0.85 + Math.random() * 0.10;
+
+      for (let d = 0; d < 30; d++) {
+        // Skip Sundays for trainers
+        const date = new Date(today);
+        date.setDate(date.getDate() - (29 - d));
+        if (date.getDay() === 0) continue; // Sunday off
+
+        if (Math.random() > attendProb) continue;
+
+        const dateStr = date.toISOString().split('T')[0];
+
+        // Trainers arrive early (6-8 AM) and stay long (6-10 hours)
+        const checkInHour = rand(6, 8);
+        const checkInMin = rand(0, 30);
+        const durationMin = rand(360, 600); // 6-10 hours
+        const checkOutDate = new Date(date);
+        checkOutDate.setHours(checkInHour, checkInMin + durationMin);
+
+        trainerAttendanceDocs.push({
+          trainerId: trainerProfiles[t]._id,
+          orgId: org._id,
+          date: dateStr,
+          checkInTime: `${String(checkInHour).padStart(2, '0')}:${String(checkInMin).padStart(2, '0')}:00`,
+          checkOutTime: `${String(checkOutDate.getHours()).padStart(2, '0')}:${String(checkOutDate.getMinutes()).padStart(2, '0')}:00`,
+          markedBy: adminUser._id,
+        });
+      }
+    }
+    await TrainerAttendance.insertMany(trainerAttendanceDocs);
+    console.log(`✅ ${trainerAttendanceDocs.length} trainer attendance records created.\n`);
 
     // ── Step 7: 30 Days Progress Logs ────────
     console.log('📊 Generating 30 days of progress logs...');
@@ -515,7 +556,8 @@ async function seed() {
     console.log(`   • 1 Admin (isDemo: true)`);
     console.log(`   • ${TOTAL_TRAINERS} Trainers (isDemo: true)`);
     console.log(`   • ${TOTAL_MEMBERS} Members (isDemo: true)`);
-    console.log(`   • ${attendanceDocs.length} Attendance records`);
+    console.log(`   • ${attendanceDocs.length} Member attendance records`);
+    console.log(`   • ${trainerAttendanceDocs.length} Trainer attendance records`);
     console.log(`   • ${progressDocs.length} Progress logs`);
     console.log(`   • ${workoutDocs.length} Workout plans`);
     console.log(`   • ${dietDocs.length} Diet plans`);

@@ -246,7 +246,7 @@ export default function OrganizationSignup() {
     <div className="min-h-screen text-[#000000]" style={fontStyle}>
       <div className="absolute inset-0 bg-white">
         <div className="absolute inset-0 grid-bg" />
-        <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-[#F8F9FA]/90" />
+        <div className="absolute inset-0 bg-white" />
       </div>
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
@@ -365,7 +365,7 @@ export default function OrganizationSignup() {
 
           {/* Form card */}
           <main className="w-full lg:pt-2">
-            <div className="rounded-3xl border border-[#E5E7EB] bg-white/90 p-6 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.08)] backdrop-blur-sm sm:p-8">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.08)] backdrop-blur-sm sm:p-8">
               <div className="lg:hidden">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">New organization</p>
                 <h1 className="mt-1 text-2xl font-bold text-[#000000]">Create your gym</h1>
@@ -672,6 +672,12 @@ export default function OrganizationSignup() {
             linear-gradient(to bottom, rgba(26, 29, 33, 0.04) 1px, transparent 1px);
           background-size: 48px 48px;
           background-position: center top;
+        }
+        .dark .grid-bg {
+          background-color: var(--bg-base);
+          background-image:
+            linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
         }
         @keyframes fade-in {
           from { opacity: 0; transform: translateY(10px); }

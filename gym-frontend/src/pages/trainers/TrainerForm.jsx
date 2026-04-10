@@ -19,6 +19,7 @@ function TrainerForm({ onClose, onSuccess, editData }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [toast, setToast] = useState(null)
+  const [createdTrainer, setCreatedTrainer] = useState(null)
 
   const set = (e) => setFormData({ ...formData, [e.target.name]: e.target.value })
 
@@ -44,15 +45,17 @@ function TrainerForm({ onClose, onSuccess, editData }) {
           payload.password = formData.password
         }
         await api.patch(`/trainers/${editData._id}`, payload)
+        onSuccess()
+        onClose()
       } else {
-        await api.post('/trainers', {
+        const res = await api.post('/trainers', {
           ...formData,
           specialization: toArray(formData.specialization),
           certifications: toArray(formData.certifications),
         })
+        setCreatedTrainer(res.data.data.trainer)
+        onSuccess()
       }
-      onSuccess()
-      onClose()
     } catch (err) {
       if (err.response?.data?.isDemo) {
         setToast({ message: err.response?.data?.message, type: 'demo' })
@@ -62,6 +65,34 @@ function TrainerForm({ onClose, onSuccess, editData }) {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (createdTrainer) {
+    return (
+      <FormModal title="Trainer Created" onClose={onClose}>
+        <div className="text-center py-4">
+          <div className="w-14 h-14 bg-[#F0FDF4] border border-[#BBF7D0] rounded-full flex items-center justify-center mx-auto mb-4">
+            <span className="text-2xl">✅</span>
+          </div>
+          <h3 className="text-lg font-bold text-[#000000]">{createdTrainer.userId?.name}</h3>
+          <p className="text-sm text-[#6B7280] font-medium mt-0.5">{createdTrainer.userId?.email}</p>
+
+          <div className="mt-6 bg-[#000000] text-white border border-[#000000] rounded-2xl p-5">
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest mb-2">
+              Reception Trainer Code
+            </p>
+            <p className="text-5xl font-black text-white tracking-widest">
+              {createdTrainer.trainerCode ?? '—'}
+            </p>
+            <p className="text-xs text-white/60 font-medium mt-2">
+              Share this code with the trainer for reception check-in
+            </p>
+          </div>
+
+          <Button className="mt-6 w-full" onClick={onClose}>Done</Button>
+        </div>
+      </FormModal>
+    )
   }
 
   return (

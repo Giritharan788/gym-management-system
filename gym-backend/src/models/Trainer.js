@@ -107,6 +107,13 @@ const trainerSchema = new mongoose.Schema(
       index: true
     },
 
+    // Reception check-in code (4-digit)
+    trainerCode: {
+      type: Number,
+      default: null,
+      index: true
+    },
+
     // Demo protection
     isSeeded: {
       type: Boolean,

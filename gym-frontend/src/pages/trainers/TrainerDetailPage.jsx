@@ -91,6 +91,23 @@ function TrainerDetailPage() {
             <p className="text-xs text-[#6B7280] font-medium mt-2">{capacityPercent}% capacity used</p>
           </Card>
 
+          {/* Reception Code */}
+          <Card className="p-5">
+            <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-3">
+              Reception Code
+            </p>
+            {trainer.trainerCode ? (
+              <span className="inline-flex items-center px-4 py-2 rounded-xl bg-[#000000] text-white text-3xl font-black tracking-widest">
+                {trainer.trainerCode}
+              </span>
+            ) : (
+              <p className="text-sm text-[#6B7280]">No code assigned</p>
+            )}
+            <p className="text-xs text-[#6B7280] font-medium mt-2">
+              Use this code at reception for check-in
+            </p>
+          </Card>
+
           {/* Experience */}
           <Card className="p-5">
             <p className="text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-3 flex items-center gap-1.5">

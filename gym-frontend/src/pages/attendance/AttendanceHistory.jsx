@@ -30,19 +30,20 @@ function thirtyDaysAgoString() {
   return d.toISOString().split('T')[0]
 }
 
-function AttendanceHistory() {
+function AttendanceHistory({ attendanceType = 'members' }) {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin'
+  const isTrainerMode = attendanceType === 'trainers'
 
   const [records, setRecords]       = useState([])
   const [loading, setLoading]       = useState(true)
   const [error, setError]           = useState('')
-  const [members, setMembers] = useState([])
+  const [filterList, setFilterList] = useState([]) // members or trainers
 
   const [filters, setFilters] = useState({
     startDate: thirtyDaysAgoString(),
     endDate:   todayString(),
-    memberId:  ''
+    entityId:  '' // memberId or trainerId
   })
 
   const [currentPage, setCurrentPage]   = useState(1)
@@ -52,19 +53,27 @@ function AttendanceHistory() {
   const LIMIT = 15
 
   useEffect(() => {
-    fetchMembers()
-  }, [])
+    fetchFilterList()
+    // Reset entity filter when switching type
+    setFilters(prev => ({ ...prev, entityId: '' }))
+    setCurrentPage(1)
+  }, [attendanceType])
 
   useEffect(() => {
     fetchHistory()
-  }, [currentPage, filters])
+  }, [currentPage, filters, attendanceType])
 
-  const fetchMembers = async () => {
+  const fetchFilterList = async () => {
     try {
-      const res = await api.get('/members', { params: { limit: 200 } })
-      setMembers(res.data.data.members)
+      if (isTrainerMode) {
+        const res = await api.get('/trainers', { params: { limit: 200 } })
+        setFilterList(res.data.data.trainers)
+      } else {
+        const res = await api.get('/members', { params: { limit: 200 } })
+        setFilterList(res.data.data.members)
+      }
     } catch (err) {
-      console.error('Failed to load members', err)
+      console.error('Failed to load filter list', err)
     }
   }
 
@@ -72,14 +81,18 @@ function AttendanceHistory() {
     try {
       setLoading(true)
       setError('')
+
+      const endpoint = isTrainerMode ? '/attendance/trainer' : '/attendance'
+      const entityParam = isTrainerMode ? 'trainerId' : 'memberId'
+
       const params = {
         startDate: filters.startDate,
         endDate:   filters.endDate,
         page:      currentPage,
         limit:     LIMIT,
-        ...(filters.memberId && { memberId: filters.memberId })
+        ...(filters.entityId && { [entityParam]: filters.entityId })
       }
-      const res = await api.get('/attendance', { params })
+      const res = await api.get(endpoint, { params })
       setRecords(res.data.data.attendances)
       setTotalPages(res.data.data.pagination?.totalPages || 1)
       setTotalRecords(res.data.data.pagination?.totalRecords || 0)
@@ -98,6 +111,16 @@ function AttendanceHistory() {
     }))
     setCurrentPage(1)
   }
+
+  // Get the display name from the record depending on mode
+  const getRecordName = (record) => {
+    if (isTrainerMode) {
+      return record.trainerId?.userId?.name || '—'
+    }
+    return record.memberId?.userId?.name || '—'
+  }
+
+  const entityLabel = isTrainerMode ? 'Trainer' : 'Member'
 
   const inputClass = "bg-white border border-[#E5E7EB] rounded-xl px-3.5 py-2.5 text-sm text-[#000000] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
 
@@ -123,17 +146,17 @@ function AttendanceHistory() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-[#6B7280] uppercase tracking-wide flex justify-between items-center">
-              <span>{isAdmin ? 'Member' : 'My Member'}</span>
-              {filters.memberId && !loading && (
+              <span>{isTrainerMode ? 'Trainer' : (isAdmin ? 'Member' : 'My Member')}</span>
+              {filters.entityId && !loading && (
                 <span className="text-[#2563EB] bg-[#2563EB]/10 normal-case px-2 py-0.5 rounded-md font-bold text-xs ml-2">
                   {totalRecords} {totalRecords === 1 ? 'visit' : 'visits'}
                 </span>
               )}
             </label>
-            <select name="memberId" value={filters.memberId} onChange={handleFilterChange} className={inputClass}>
-              <option value="">{isAdmin ? 'All Members' : 'All My Members'}</option>
-              {members.map(m => (
-                <option key={m._id} value={m._id}>{m.userId?.name}</option>
+            <select name="entityId" value={filters.entityId} onChange={handleFilterChange} className={inputClass}>
+              <option value="">{isTrainerMode ? 'All Trainers' : (isAdmin ? 'All Members' : 'All My Members')}</option>
+              {filterList.map(item => (
+                <option key={item._id} value={item._id}>{item.userId?.name}</option>
               ))}
             </select>
           </div>
@@ -143,7 +166,7 @@ function AttendanceHistory() {
       {/* Results table */}
       <Card className="overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E5E7EB] bg-[#F8F9FA] flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[#6B7280]">Attendance Records</h2>
+          <h2 className="text-sm font-bold text-[#6B7280]">{isTrainerMode ? 'Trainer' : ''} Attendance Records</h2>
           {!loading && (
             <span className="text-xs font-medium text-[#6B7280]">
               {totalRecords} record{totalRecords !== 1 ? 's' : ''} found
@@ -163,7 +186,7 @@ function AttendanceHistory() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[#E5E7EB]">
-                    {['Member', 'Date', 'Check In', 'Check Out', 'Duration', 'Status'].map(h => (
+                    {[entityLabel, 'Date', 'Check In', 'Check Out', 'Duration', 'Status'].map(h => (
                       <th key={h} className="text-left px-6 py-3.5 text-xs font-bold text-[#6B7280] uppercase tracking-wider">{h}</th>
                     ))}
                   </tr>
@@ -180,7 +203,7 @@ function AttendanceHistory() {
                   ) : (
                     records.map(record => (
                       <tr key={record._id} className="hover:bg-[#F8F9FA] transition-colors">
-                        <td className="px-6 py-4 font-semibold text-[#000000]">{record.memberId?.userId?.name || '—'}</td>
+                        <td className="px-6 py-4 font-semibold text-[#000000]">{getRecordName(record)}</td>
                         <td className="px-6 py-4 text-[#6B7280] font-medium">
                           {new Date(record.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </td>

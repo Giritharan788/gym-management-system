@@ -67,7 +67,7 @@ function AppRouter() {
           <Route path="/login" element={<Login />} />
           <Route path="/register-gym" element={<OrganizationSignup />} />
 
-          {/* ── Kiosk (admin, no sidebar) ── */}
+          {/* ── Reception (admin, no sidebar) ── */}
           <Route
             path="/kiosk"
             element={

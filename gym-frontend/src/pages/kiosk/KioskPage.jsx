@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 const RESET_DELAY = 4000;
 
 function KioskPage() {
+  const [mode, setMode] = useState("members"); // "members" | "trainers"
   const [code, setCode] = useState("");
   const [status, setStatus] = useState(null);
   const [result, setResult] = useState(null);
@@ -19,7 +20,7 @@ function KioskPage() {
 
   useEffect(() => {
     inputRef.current?.focus();
-  }, [status]);
+  }, [status, mode]);
 
   useEffect(() => {
     return () => clearTimeout(resetTimer.current);
@@ -47,16 +48,19 @@ function KioskPage() {
     return () => document.removeEventListener("click", handleClick);
   }, []);
 
+  // ── Unified code submit ──
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (code.length !== 4 || loading) return;
 
     setLoading(true);
     try {
-      const res = await api.post("/attendance/kiosk", {
-        memberCode: parseInt(code),
-        orgId: user.orgId,
-      });
+      const endpoint = mode === "trainers" ? "/attendance/trainer/kiosk" : "/attendance/kiosk";
+      const body = mode === "trainers"
+        ? { trainerCode: parseInt(code), orgId: user.orgId }
+        : { memberCode: parseInt(code), orgId: user.orgId };
+
+      const res = await api.post(endpoint, body);
       setStatus("success");
       setResult(res.data);
     } catch (err) {
@@ -75,7 +79,14 @@ function KioskPage() {
     setResult(null);
   };
 
+  const handleModeSwitch = (newMode) => {
+    handleReset();
+    setMode(newMode);
+  };
+
   const isCheckIn = result?.action === "check-in";
+  const personName = result?.data?.memberName || result?.data?.trainerName;
+  const codeLabel = mode === "trainers" ? "Trainer Code" : "Member Code";
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
@@ -98,14 +109,38 @@ function KioskPage() {
 
       <div className="w-full max-w-sm">
 
-        <div className="text-center mb-10">
+        <div className="text-center mb-6">
           <div className="w-14 h-14 bg-[#000000] text-white border border-[#000000] rounded-2xl flex items-center justify-center mx-auto mb-4">
             <span className="text-white text-2xl font-black">G</span>
           </div>
           <h1 className="text-2xl font-black text-[#000000] tracking-tight">Welcome</h1>
           <p className="text-sm text-[#6B7280] font-medium mt-1">
-            Enter your member code to check in or check out
+            Enter your {mode === "trainers" ? "trainer" : "member"} code to check in or check out
           </p>
+        </div>
+
+        {/* Mode toggle */}
+        <div className="flex items-center gap-1 mb-6 bg-[#F8F9FA] rounded-full p-1 w-full">
+          <button
+            onClick={() => handleModeSwitch("members")}
+            className={`flex-1 px-4 py-2 text-sm font-semibold rounded-full transition-all duration-150
+              ${mode === "members"
+                ? "bg-[#000000] text-white border border-[#000000] shadow-sm"
+                : "text-[#6B7280] hover:text-[#000000] hover:bg-[#F8F9FA]"
+              }`}
+          >
+            Members
+          </button>
+          <button
+            onClick={() => handleModeSwitch("trainers")}
+            className={`flex-1 px-4 py-2 text-sm font-semibold rounded-full transition-all duration-150
+              ${mode === "trainers"
+                ? "bg-[#000000] text-white border border-[#000000] shadow-sm"
+                : "text-[#6B7280] hover:text-[#000000] hover:bg-[#F8F9FA]"
+              }`}
+          >
+            Trainers
+          </button>
         </div>
 
         {/* Result screen */}
@@ -138,7 +173,7 @@ function KioskPage() {
             {status === "success" && (
               <>
                 <p className="text-[#000000] font-bold text-base mt-1">
-                  {result.data?.memberName}
+                  {personName}
                 </p>
                 <p className="text-[#6B7280] text-sm mt-0.5">
                   {isCheckIn
@@ -161,12 +196,12 @@ function KioskPage() {
           </div>
         )}
 
-        {/* Code entry form */}
+        {/* Code entry — same UI for both members and trainers */}
         {!status && (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-2">
-                Member Code
+                {codeLabel}
               </label>
               <input
                 ref={inputRef}
@@ -200,12 +235,12 @@ function KioskPage() {
             onClick={handleReset}
             className="w-full mt-4 text-sm font-semibold text-[#6B7280] hover:text-[#000000] py-3 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] transition-all"
           >
-            Next Member
+            Next Person
           </button>
         )}
 
         <p className="text-center text-xs text-[#6B7280] font-medium mt-8">
-          Reception Kiosk · Contact admin for your member code
+          Reception Desk · Contact admin for your code
         </p>
       </div>
     </div>

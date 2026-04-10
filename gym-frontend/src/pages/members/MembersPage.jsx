@@ -99,11 +99,11 @@ function MembersPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Client-side search filtering on current page data
   const filtered = members.filter(
     (m) =>
       m.userId?.name?.toLowerCase().includes(search.toLowerCase()) ||
-      m.userId?.email?.toLowerCase().includes(search.toLowerCase()),
+      m.userId?.email?.toLowerCase().includes(search.toLowerCase()) ||
+      String(m.memberCode || '').includes(search),
   );
 
   const statusVariant = (s) =>
@@ -157,7 +157,7 @@ function MembersPage() {
         />
         <input
           type="text"
-          placeholder="Search by name or email..."
+          placeholder="Search by name, email, or code..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full bg-white border border-[#E5E7EB] rounded-xl pl-9 pr-4 py-2.5 text-sm text-[#000000] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"

@@ -41,6 +41,11 @@ const createTrainer = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Auto-generate trainer code (4-digit, starting from 1000)
+    const lastTrainer = await Trainer.findOne({ orgId, trainerCode: { $ne: null } })
+      .sort({ trainerCode: -1 });
+    const trainerCode = lastTrainer?.trainerCode ? lastTrainer.trainerCode + 1 : 1000;
+
     const user = await User.create({
       name, email,
       password: hashedPassword,
@@ -61,6 +66,7 @@ const createTrainer = async (req, res) => {
       hourlyRate: hourlyRate || null,
       maxMembers: maxMembers || 20,
       currentMembers: 0,
+      trainerCode,
       isActive: true
     });
 

@@ -18,6 +18,8 @@
 const cron = require('node-cron');
 const Member = require('../models/Member');
 const Trainer = require('../models/Trainer');
+const Attendance = require('../models/Attendance');
+const TrainerAttendance = require('../models/TrainerAttendance');
 const WorkoutPlan = require('../models/WorkoutPlan');
 const DietPlan = require('../models/DietPlan');
 const ProgressLog = require('../models/ProgressLog');
@@ -125,6 +127,20 @@ async function runDemoCleanup() {
     const announcementResult = await Announcement.deleteMany(filter);
     summary.announcements = announcementResult.deletedCount;
 
+    // Attendance records don't have isSeeded, so clean up
+    // any non-seeded attendance older than 24h by createdAt
+    const attendanceCleanupFilter = { createdAt: { $lt: new Date(Date.now() - 24 * 60 * 60 * 1000) } };
+    // Only delete attendance for members/trainers that were also stale
+    if (staleMemberIds.length > 0) {
+      const orphanAttendance = await Attendance.deleteMany({ memberId: { $in: staleMemberIds } });
+      summary.orphanedAttendance = orphanAttendance.deletedCount;
+    }
+    const staleTrainerIds = staleTrainers.map(t => t._id).filter(Boolean);
+    if (staleTrainerIds.length > 0) {
+      const orphanTrainerAttendance = await TrainerAttendance.deleteMany({ trainerId: { $in: staleTrainerIds } });
+      summary.orphanedTrainerAttendance = orphanTrainerAttendance.deletedCount;
+    }
+
     // ------------------------------------------
     // Step 5: Delete associated User accounts
     // ------------------------------------------
@@ -152,6 +168,12 @@ async function runDemoCleanup() {
       console.log(`   Diet Plans: ${summary.dietPlans} (+${summary.orphanedDietPlans || 0} orphaned)`);
       console.log(`   Progress Logs: ${summary.progressLogs} (+${summary.orphanedProgressLogs || 0} orphaned)`);
       console.log(`   Announcements: ${summary.announcements}`);
+      if (summary.orphanedAttendance) {
+        console.log(`   Orphaned member attendance: ${summary.orphanedAttendance}`);
+      }
+      if (summary.orphanedTrainerAttendance) {
+        console.log(`   Orphaned trainer attendance: ${summary.orphanedTrainerAttendance}`);
+      }
       console.log(`   User accounts: ${summary.users}`);
       if (summary.membersUnassigned) {
         console.log(`   Members unassigned from deleted trainers: ${summary.membersUnassigned}`);

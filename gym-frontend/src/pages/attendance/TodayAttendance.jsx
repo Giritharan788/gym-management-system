@@ -6,9 +6,10 @@ import api from '../../api/axios'
 import { Badge, Card, LoadingState } from '../../components/ui'
 import { LogOut, Activity } from 'lucide-react'
 
-function TodayAttendance() {
+function TodayAttendance({ attendanceType = 'members' }) {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin'
+  const isTrainerMode = attendanceType === 'trainers'
 
   const [todayList, setTodayList]     = useState([])
   const [currentlyIn, setCurrentlyIn] = useState([])
@@ -16,13 +17,22 @@ function TodayAttendance() {
 
   useEffect(() => {
     fetchTodayData()
-  }, [])
+  }, [attendanceType])
 
   const fetchTodayData = async () => {
     try {
       setLoading(true)
 
-      if (isAdmin) {
+      if (isAdmin && isTrainerMode) {
+        // Trainer attendance
+        const [todayRes, currentRes] = await Promise.all([
+          api.get('/attendance/trainer/today'),
+          api.get('/attendance/trainer/current'),
+        ])
+        setTodayList(todayRes.data.data.attendances.all)
+        setCurrentlyIn(currentRes.data.data.members)
+      } else if (isAdmin) {
+        // Member attendance (admin)
         const [todayRes, currentRes] = await Promise.all([
           api.get('/attendance/today'),
           api.get('/attendance/current'),
@@ -30,6 +40,7 @@ function TodayAttendance() {
         setTodayList(todayRes.data.data.attendances.all)
         setCurrentlyIn(currentRes.data.data.members)
       } else {
+        // Trainer role viewing member attendance
         const todayRes = await api.get('/attendance/today')
         setTodayList(todayRes.data.data.attendances.all)
         setCurrentlyIn([])
@@ -43,14 +54,27 @@ function TodayAttendance() {
 
   const handleCheckOut = async (attendanceId) => {
     try {
-      await api.patch(`/attendance/${attendanceId}/check-out`)
+      const endpoint = isTrainerMode
+        ? `/attendance/trainer/${attendanceId}/check-out`
+        : `/attendance/${attendanceId}/check-out`
+      await api.patch(endpoint)
       fetchTodayData()
     } catch (err) {
       alert(err.response?.data?.message || 'Check out failed')
     }
   }
 
+  // Get the display name from the record depending on mode
+  const getRecordName = (record) => {
+    if (isTrainerMode) {
+      return record.trainerId?.userId?.name || '—'
+    }
+    return record.memberId?.userId?.name || '—'
+  }
+
   if (loading) return <LoadingState message="Loading today's attendance..." />
+
+  const entityLabel = isTrainerMode ? 'Trainer' : 'Member'
 
   return (
     <div className="space-y-5">
@@ -66,7 +90,7 @@ function TodayAttendance() {
 
           {currentlyIn.length === 0 ? (
             <p className="text-sm text-[#6B7280] font-medium">
-              Nobody currently in gym
+              {isTrainerMode ? 'No trainers currently in gym' : 'Nobody currently in gym'}
             </p>
           ) : (
             <div className="space-y-2 max-h-48 overflow-y-auto">
@@ -77,7 +101,7 @@ function TodayAttendance() {
                 >
                   <div>
                     <p className="text-sm font-semibold text-[#000000]">
-                      {record.memberId?.userId?.name}
+                      {getRecordName(record)}
                     </p>
                     <p className="text-xs text-[#6B7280] font-medium mt-0.5">
                       {record.checkInTime}
@@ -103,7 +127,9 @@ function TodayAttendance() {
       <Card className="overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E5E7EB] bg-[#F8F9FA]">
           <h2 className="text-sm font-bold text-[#6B7280]">
-            {isAdmin ? "Today's Attendance" : "My Members — Today's Attendance"}
+            {isAdmin
+              ? `Today's ${isTrainerMode ? 'Trainer' : ''} Attendance`
+              : "My Members — Today's Attendance"}
             <span className="text-[#6B7280] font-medium ml-2 text-xs">
               ({todayList.length} check-ins)
             </span>
@@ -114,7 +140,7 @@ function TodayAttendance() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[#E5E7EB]">
-                {['Member', 'Check In', 'Check Out', 'Status'].map(h => (
+                {[entityLabel, 'Check In', 'Check Out', 'Status'].map(h => (
                   <th
                     key={h}
                     className="text-left px-6 py-3.5 text-xs font-bold text-[#6B7280] uppercase tracking-wider"
@@ -130,7 +156,7 @@ function TodayAttendance() {
                 <tr>
                   <td colSpan={4} className="text-center py-16 text-[#6B7280] text-sm font-medium">
                     {isAdmin
-                      ? 'No attendance recorded today'
+                      ? `No ${isTrainerMode ? 'trainer' : ''} attendance recorded today`
                       : 'None of your members checked in today'}
                   </td>
                 </tr>
@@ -138,7 +164,7 @@ function TodayAttendance() {
                 todayList.map(record => (
                   <tr key={record._id} className="hover:bg-[#F8F9FA] transition-colors">
                     <td className="px-6 py-4 font-semibold text-[#000000]">
-                      {record.memberId?.userId?.name}
+                      {getRecordName(record)}
                     </td>
                     <td className="px-6 py-4 text-[#6B7280] font-medium">
                       {record.checkInTime}

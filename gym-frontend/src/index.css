@@ -513,3 +513,22 @@ input:-webkit-autofill:active {
 .dark .border-t-\[\#2563EB\] {
   border-top-color: #60A5FA !important;
 }
+
+/* ── Semi-transparent white backgrounds ────────────────────────── */
+.dark .bg-white\/90 {
+  background-color: var(--bg-surface) !important;
+}
+
+/* ── Dark mode date/time inputs ────────────────────────────────── */
+.dark input[type="date"],
+.dark input[type="time"] {
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-input) !important;
+  color-scheme: dark;
+}
+
+/* ── Focus bg override for dark mode ───────────────────────────── */
+.dark .focus\:bg-white:focus {
+  background-color: var(--bg-input) !important;
+}
